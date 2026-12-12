@@ -1,0 +1,14 @@
+# Zomes de holo-chat, compilées en wasm : un workspace à part.
+[workspace]
+members = ["integrity", "coordinator"]
+resolver = "2"
+
+[workspace.dependencies]
+# À faire évoluer avec `holochain` (Cargo.toml racine).
+hdi = "=0.8.2"
+hdk = "=0.7.2"
+holochain_serialized_bytes = "0.0.57"
+serde = "1.0"
+
+[profile.release]
+opt-level = "z"

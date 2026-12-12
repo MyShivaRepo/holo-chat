@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+/target
+app/ui/dist/
+app/src-tauri/gen/schemas/
+target/
+app/holo-chat.happ

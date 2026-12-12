@@ -1,0 +1,15 @@
+[toolchain]
+channel = "1.99.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
+targets = [
+  "x86_64-unknown-linux-gnu",
+  "aarch64-linux-android",
+  "armv7-linux-androideabi",
+  "i686-linux-android",
+  "x86_64-linux-android",
+  "wasm32-unknown-unknown",
+  # iOS: only installable on macOS hosts; rustup skips them elsewhere.
+  "aarch64-apple-ios",
+  "aarch64-apple-ios-sim",
+]

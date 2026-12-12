@@ -1,0 +1,14 @@
+{
+  "name": "holo-chat",
+  "private": true,
+  "workspaces": [
+    "app",
+    "app/ui"
+  ],
+  "scripts": {
+    "build:happ": "cd dna/zomes && cargo build --release --target wasm32-unknown-unknown && cd ../.. && cargo run -p holo-chat-pack",
+    "test:happ": "npm run build:happ && cargo test -p holo-chat-pack",
+    "build:ui": "npm run build -w holo-chat-ui",
+    "build:ios": "npm run build:happ && npm run build:ui && npm run build:ios -w holo-chat-app --"
+  }
+}

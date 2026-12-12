@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>holo-chat</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <p id="status">Démarrage…</p>
+
+    <section id="home" hidden>
+      <h1>holo-chat</h1>
+      <button id="create">Nouvelle conversation</button>
+      <button id="scan">Scanner un QR code</button>
+      <form id="join">
+        <input id="code" placeholder="ou coller un code" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <button>Rejoindre</button>
+      </form>
+    </section>
+
+    <section id="chat" hidden>
+      <header>
+        <button id="back" class="link">‹ Accueil</button>
+        <strong>Conversation</strong>
+        <button id="toggle-qr" class="link">QR code</button>
+      </header>
+      <div id="share" hidden>
+        <div id="qr"></div>
+        <p>Scannez ce code avec l'autre appareil.</p>
+        <button id="copy">Copier le code</button>
+      </div>
+      <ul id="messages"></ul>
+      <form id="send">
+        <input id="text" placeholder="Message" maxlength="4000" autocomplete="off" />
+        <button>Envoyer</button>
+      </form>
+    </section>
+
+    <section id="scanning" hidden>
+      <div id="frame"></div>
+      <button id="cancel-scan">Annuler</button>
+    </section>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

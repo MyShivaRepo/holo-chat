@@ -1,0 +1,482 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		20953AA17770FFF8BC5AB63E /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E55299017DACA134B9ABF874 /* Metal.framework */; };
+		38DD1A4FBB85DB0C88951DBA /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 14189A2FECB8DF5F6B1E7F54 /* main.mm */; };
+		45EB319453AE9B148559D8BD /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A5A96908388EF9F61E13652F /* WebKit.framework */; };
+		48C38F02C3F61D8022E99C83 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52DE83FD282E04CA2C77BADC /* QuartzCore.framework */; };
+		62B15B4C7203E03A0C40CB61 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0DBD6062A373286A84A8F761 /* Assets.xcassets */; };
+		6C4FEA32653CAC0D1C4E9452 /* libresolv.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = AF0AB28AE044DF5B574F8C5E /* libresolv.tbd */; };
+		80A33A9832F733D4D19044E6 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 462DD6454E4D270FAEE1F18C /* LaunchScreen.storyboard */; };
+		A7C47C2DDC16B4DC88DE5843 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5D98C00DE1A700D67596B367 /* CoreGraphics.framework */; };
+		A9BBC285DEFEFF99010807FA /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 34FE97741D2FFEB25B9186AB /* UIKit.framework */; };
+		B9EAE69D2F5A20DB88FFFD13 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 0815AE98F065DCE1AB1B13D9 /* assets */; };
+		C9C5A807DC2E95570F5DD045 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E693FDCC1016B1A8E95D6E0B /* MetalKit.framework */; };
+		D540BFFFCB8339D878A81B43 /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 73A74EB09C4A36F7B5895902 /* SystemConfiguration.framework */; };
+		D5944DFE1E3161573D0C6056 /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 8FDC97B3E29F15BE04DB956D /* libapp.a */; };
+		ED1EF97D61E57070039395CB /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1DDF86BC64A826ADDD8A228F /* Security.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0815AE98F065DCE1AB1B13D9 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
+		0DBD6062A373286A84A8F761 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		14189A2FECB8DF5F6B1E7F54 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		1DDF86BC64A826ADDD8A228F /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		34FE97741D2FFEB25B9186AB /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		462DD6454E4D270FAEE1F18C /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		52DE83FD282E04CA2C77BADC /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		5D98C00DE1A700D67596B367 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		6B6D9038BE224B3F3E8E369D /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
+		6D435DA85D687C9DFCB6DFB2 /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
+		73A74EB09C4A36F7B5895902 /* SystemConfiguration.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SystemConfiguration.framework; path = System/Library/Frameworks/SystemConfiguration.framework; sourceTree = SDKROOT; };
+		7AA287F9202BC8C70D3C7D11 /* holo-chat_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "holo-chat_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8FDC97B3E29F15BE04DB956D /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
+		9919AA66D3B5B7332CEE336E /* holo-chat_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "holo-chat_iOS.entitlements"; sourceTree = "<group>"; };
+		A5A96908388EF9F61E13652F /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		AF0AB28AE044DF5B574F8C5E /* libresolv.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libresolv.tbd; path = usr/lib/libresolv.tbd; sourceTree = SDKROOT; };
+		D21C5655CFC9064CD4DE4E34 /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
+		E55299017DACA134B9ABF874 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		E693FDCC1016B1A8E95D6E0B /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		F9012872112A90D9F8C4CF32 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B436C9504CE676B95C258F37 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D5944DFE1E3161573D0C6056 /* libapp.a in Frameworks */,
+				A7C47C2DDC16B4DC88DE5843 /* CoreGraphics.framework in Frameworks */,
+				20953AA17770FFF8BC5AB63E /* Metal.framework in Frameworks */,
+				C9C5A807DC2E95570F5DD045 /* MetalKit.framework in Frameworks */,
+				48C38F02C3F61D8022E99C83 /* QuartzCore.framework in Frameworks */,
+				ED1EF97D61E57070039395CB /* Security.framework in Frameworks */,
+				D540BFFFCB8339D878A81B43 /* SystemConfiguration.framework in Frameworks */,
+				6C4FEA32653CAC0D1C4E9452 /* libresolv.tbd in Frameworks */,
+				A9BBC285DEFEFF99010807FA /* UIKit.framework in Frameworks */,
+				45EB319453AE9B148559D8BD /* WebKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		147AABE54FF981EDCC4A14A7 /* bindings */ = {
+			isa = PBXGroup;
+			children = (
+				6D435DA85D687C9DFCB6DFB2 /* bindings.h */,
+			);
+			path = bindings;
+			sourceTree = "<group>";
+		};
+		2F21B5F5CE8D68CE7844FE38 /* holo-chat */ = {
+			isa = PBXGroup;
+			children = (
+				14189A2FECB8DF5F6B1E7F54 /* main.mm */,
+				147AABE54FF981EDCC4A14A7 /* bindings */,
+			);
+			path = "holo-chat";
+			sourceTree = "<group>";
+		};
+		39DFA3C2465B6A1B4D7FDD92 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				5D98C00DE1A700D67596B367 /* CoreGraphics.framework */,
+				8FDC97B3E29F15BE04DB956D /* libapp.a */,
+				AF0AB28AE044DF5B574F8C5E /* libresolv.tbd */,
+				E55299017DACA134B9ABF874 /* Metal.framework */,
+				E693FDCC1016B1A8E95D6E0B /* MetalKit.framework */,
+				52DE83FD282E04CA2C77BADC /* QuartzCore.framework */,
+				1DDF86BC64A826ADDD8A228F /* Security.framework */,
+				73A74EB09C4A36F7B5895902 /* SystemConfiguration.framework */,
+				34FE97741D2FFEB25B9186AB /* UIKit.framework */,
+				A5A96908388EF9F61E13652F /* WebKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		3A06CB247AFF5BACFB44C395 /* Externals */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Externals;
+			sourceTree = "<group>";
+		};
+		458394A93C75F8DA9B5E4373 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7AA287F9202BC8C70D3C7D11 /* holo-chat_iOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		880AFD5D3FD8CD907FE87E58 /* src */ = {
+			isa = PBXGroup;
+			children = (
+				D21C5655CFC9064CD4DE4E34 /* lib.rs */,
+				6B6D9038BE224B3F3E8E369D /* main.rs */,
+			);
+			name = src;
+			path = ../../src;
+			sourceTree = "<group>";
+		};
+		921BB70B9A8F5D20C00D8ED3 /* holo-chat_iOS */ = {
+			isa = PBXGroup;
+			children = (
+				9919AA66D3B5B7332CEE336E /* holo-chat_iOS.entitlements */,
+				F9012872112A90D9F8C4CF32 /* Info.plist */,
+			);
+			path = "holo-chat_iOS";
+			sourceTree = "<group>";
+		};
+		D0E9185A23E39CA053280A1F /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				2F21B5F5CE8D68CE7844FE38 /* holo-chat */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		E0845F06CBD6942FB4BA4571 = {
+			isa = PBXGroup;
+			children = (
+				0815AE98F065DCE1AB1B13D9 /* assets */,
+				0DBD6062A373286A84A8F761 /* Assets.xcassets */,
+				462DD6454E4D270FAEE1F18C /* LaunchScreen.storyboard */,
+				3A06CB247AFF5BACFB44C395 /* Externals */,
+				921BB70B9A8F5D20C00D8ED3 /* holo-chat_iOS */,
+				D0E9185A23E39CA053280A1F /* Sources */,
+				880AFD5D3FD8CD907FE87E58 /* src */,
+				39DFA3C2465B6A1B4D7FDD92 /* Frameworks */,
+				458394A93C75F8DA9B5E4373 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		"TEMP_3CDF93DF-FB94-4E65-84FE-C6853E6BB4CA" /* x86_64 */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = x86_64;
+			sourceTree = "<group>";
+		};
+		"TEMP_4D7AEE2C-3B22-4CC8-86D7-23D005A35411" /* arm64 */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = arm64;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		72F6E991DDB9B415CDD1D6F2 /* holo-chat_iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 997D0D71E1FF4B0A93BD59A4 /* Build configuration list for PBXNativeTarget "holo-chat_iOS" */;
+			buildPhases = (
+				27D29FB79FA561904729995A /* Build Rust Code */,
+				A2AB15356263109119C87854 /* Sources */,
+				3AD11BFE2E8C83445B5D44CD /* Resources */,
+				B436C9504CE676B95C258F37 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "holo-chat_iOS";
+			packageProductDependencies = (
+			);
+			productName = "holo-chat_iOS";
+			productReference = 7AA287F9202BC8C70D3C7D11 /* holo-chat_iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7080EE3295B4658C59AC92F3 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = F0363F29B4680C619EDC7AEE /* Build configuration list for PBXProject "holo-chat" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E0845F06CBD6942FB4BA4571;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 458394A93C75F8DA9B5E4373 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				72F6E991DDB9B415CDD1D6F2 /* holo-chat_iOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3AD11BFE2E8C83445B5D44CD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				62B15B4C7203E03A0C40CB61 /* Assets.xcassets in Resources */,
+				80A33A9832F733D4D19044E6 /* LaunchScreen.storyboard in Resources */,
+				B9EAE69D2F5A20DB88FFFD13 /* assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		27D29FB79FA561904729995A /* Build Rust Code */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust Code";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a",
+				"$(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "npm run -- tauri ios xcode-script -v --platform \"${PLATFORM_DISPLAY_NAME:?}\" --sdk-root \"${SDKROOT:?}\" --framework-search-paths \"${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration \"${CONFIGURATION:?}\" ${FORCE_COLOR} ${ARCHS:?}\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A2AB15356263109119C87854 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				38DD1A4FBB85DB0C88951DBA /* main.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		21F8036235E2D4146F455C80 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "holo-chat_iOS/holo-chat_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "holo-chat_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.myshivarepo.holochat;
+				PRODUCT_NAME = "holo-chat";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = debug;
+		};
+		B321ED4665F8B9A3D7B63A5B /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = debug;
+		};
+		B68D478BB788B7EC8BA9C40A /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "holo-chat_iOS/holo-chat_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "holo-chat_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.myshivarepo.holochat;
+				PRODUCT_NAME = "holo-chat";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = release;
+		};
+		F7388320C249BB1F0D7ABA65 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		997D0D71E1FF4B0A93BD59A4 /* Build configuration list for PBXNativeTarget "holo-chat_iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				21F8036235E2D4146F455C80 /* debug */,
+				B68D478BB788B7EC8BA9C40A /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+		F0363F29B4680C619EDC7AEE /* Build configuration list for PBXProject "holo-chat" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B321ED4665F8B9A3D7B63A5B /* debug */,
+				F7388320C249BB1F0D7ABA65 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 7080EE3295B4658C59AC92F3 /* Project object */;
+}
