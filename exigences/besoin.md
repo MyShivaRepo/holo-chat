@@ -44,6 +44,23 @@ pour les appareils Apple : **MacBook**, **iPhone**, **iPad**.
 - Un Device sans caméra (ex. simulateur) peut afficher le QR code, ou
   rejoindre une conversation en collant le code.
 
+### B4. Interface utilisateur
+L'interface ne doit pas être ambiguë : ajouter un **contact** (une autre personne)
+et associer un **appareil** (soi-même) sont deux actions distinctes.
+
+- **Langue** : toute l'interface est en anglais.
+- **Navigation** : quatre sections en bas de l'écran, sur chaque application
+  (iPhone et Mac) : **My Devices**, **My Contacts**, **My Chats**, **Settings**.
+- **My Devices** : tous les appareils d'un même User (soi-même), y compris
+  l'appareil courant. Le bouton **Associate Device** lit le QR code de
+  l'appareil à associer ; cet appareil rejoint ceux déjà présents.
+- **My Contacts** : tous mes contacts. Le bouton **Connect Contact** lit le
+  QR code du contact, qui est alors ajouté à la liste.
+- Il est possible d'associer un **label** à chaque contact. Ce label est privé
+  et partagé entre mes appareils.
+- Chaque application peut afficher son propre QR code pour être lue.
+- **My Chats** : les conversations, désignées par le label du contact.
+
 ## 4. Contraintes connues
 - Cibles : macOS, iOS, iPadOS.
 - Un conductor Holochain natif sur iOS est expérimental
