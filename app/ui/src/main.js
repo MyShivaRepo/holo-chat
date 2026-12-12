@@ -343,8 +343,8 @@ async function showCode(kind) {
   $("code-title").textContent = kind === "device" ? "My device code" : "My contact code";
   $("code-hint").textContent =
     kind === "contact"
-      ? "Your contact opens My Contacts and taps Scan contact code."
-      : "On your other device, open My Devices and tap Scan device code." +
+      ? "Your contact opens My Contacts and taps Connect Contact."
+      : "On your other device, open My Devices and tap Associate Device." +
         (sharing ? " Whoever scans this code gets all your contacts and chats." : "");
   status("");
   show("code");
