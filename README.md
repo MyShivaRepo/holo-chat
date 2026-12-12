@@ -30,10 +30,10 @@ Quatre sections : **My Devices**, **My Contacts**, **My Chats**, **Settings**.
 Les deux applications doivent être ouvertes ; la première mise en relation peut
 prendre plusieurs minutes.
 
-- **Associer un appareil** : « My Devices » ; l'un touche « Show my QR code », l'autre « Associate Device », puis « Associate ». Peu importe lequel
+- **Associer un appareil** : « My Devices » ; l'un touche « Show my Device's QR code », l'autre « Associate Device », puis « Associate ». Peu importe lequel
   est déjà associé : le nouveau rejoint les autres. Ce code donne accès à tous les
   contacts et conversations.
-- **Ajouter un contact** : l'un touche « My Contacts » puis « Show my QR code » ;
+- **Ajouter un contact** : l'un touche « My Contacts » puis « Show my Contact's QR code » ;
   l'autre « Connect Contact ». Chacun donne son propre label au contact.
 - Sans caméra (simulateur), coller le code.
 
