@@ -55,7 +55,8 @@ et associer un **appareil** (soi-même) sont deux actions distinctes.
   l'appareil courant. Le bouton **Scan device code** lit le QR code d'un autre
   appareil. Tout appareil, associé ou non, peut afficher son code
   (**Show this device's code**) ; c'est toujours le nouvel appareil qui rejoint
-  ceux déjà associés.
+  ceux déjà associés. Tant que les appareils ne se sont pas trouvés,
+  l'application indique **Waiting for your other devices…**.
 - **My Contacts** : tous mes contacts. Le bouton **Scan contact's code** lit le
   QR code du contact, qui est alors ajouté à la liste.
 - Il est possible d'associer un **label** à chaque contact. Ce label est privé
