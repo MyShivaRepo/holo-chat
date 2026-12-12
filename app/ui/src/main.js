@@ -29,6 +29,7 @@ let client;
 let me;
 let current = null; // clone affiché
 let shown = ""; // empreinte des messages affichés
+const previews = new Map(); // secret → dernier message connu
 let timer = null;
 
 const clones = async () => {
@@ -59,17 +60,71 @@ async function open(secret, { share = false } = {}) {
   refresh();
 }
 
+const fetchMessages = (cell) =>
+  client.callZome({ cell_id: cell.cell_id, zome_name: "chat", fn_name: "get_messages", payload: null });
+
+const clock = (micros) => {
+  const date = new Date(micros / 1000);
+  const today = date.toDateString() === new Date().toDateString();
+  return date.toLocaleString("fr", today ? { hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "2-digit" });
+};
+
+/** Liste des conversations, la plus récemment active en premier. */
+async function refreshList() {
+  clearTimeout(timer);
+  if (current || $("home").hidden) return;
+  const cells = await clones();
+  await Promise.all(
+    cells.map(async (cell) => {
+      try {
+        const last = (await fetchMessages(cell)).at(-1);
+        if (last) previews.set(cell.dna_modifiers.network_seed, last);
+      } catch (e) {
+        // Réseau pas encore prêt : on garde l'aperçu précédent.
+        report("apercu", false, String(e?.message || e).slice(0, 200));
+      }
+    }),
+  );
+  if (current || $("home").hidden) return;
+  renderList(cells);
+  clearTimeout(timer);
+  timer = setTimeout(refreshList, 5000);
+}
+
+function renderList(cells) {
+  const when = (cell) => previews.get(cell.dna_modifiers.network_seed)?.sent_at ?? 0;
+  const items = [...cells]
+    .sort((a, b) => when(b) - when(a))
+    .map((cell) => {
+      const secret = cell.dna_modifiers.network_seed;
+      const last = previews.get(secret);
+      const button = document.createElement("button");
+      const text = document.createElement("span");
+      text.textContent = !last
+        ? "Conversation sans message"
+        : (encodeHashToBase64(last.author) === me ? "Vous : " : "") + last.text;
+      button.append(text);
+      if (last) {
+        const time = document.createElement("time");
+        time.textContent = clock(last.sent_at);
+        button.append(time);
+      }
+      button.onclick = () => open(secret).catch((e) => fail("ouverture", e));
+      const li = document.createElement("li");
+      li.append(button);
+      return li;
+    });
+  $("list").replaceChildren(...items);
+  $("empty").hidden = items.length > 0;
+  report("liste", true, "conversations=" + items.length + " avec_message=" + cells.filter(when).length);
+}
+
 async function refresh() {
   clearTimeout(timer);
   const cell = current;
   if (!cell) return;
   try {
-    const messages = await client.callZome({
-      cell_id: cell.cell_id,
-      zome_name: "chat",
-      fn_name: "get_messages",
-      payload: null,
-    });
+    const messages = await fetchMessages(cell);
     if (current !== cell) return;
     status("");
     render(messages);
@@ -109,6 +164,7 @@ function home() {
   localStorage.removeItem(LAST_KEY);
   status("");
   screen("home");
+  refreshList().catch((e) => fail("liste", e));
 }
 
 async function joinCode(code) {
@@ -129,10 +185,10 @@ async function scanCode() {
     status("");
     screen("scanning");
     const result = await scan({ windowed: true, formats: [Format.QRCode] });
-    screen("home");
+    home();
     await joinCode(result.content);
   } catch (e) {
-    screen("home");
+    home();
     // Une annulation n'est pas une erreur.
     if (!/cancel/i.test(String(e?.message || e))) fail("scan", e);
   }
@@ -142,7 +198,7 @@ $("create").onclick = () => open(crypto.randomUUID(), { share: true }).catch((e)
 $("scan").onclick = scanCode;
 $("cancel-scan").onclick = async () => {
   await cancel().catch(() => {});
-  screen("home");
+  home();
 };
 $("join").onsubmit = (event) => {
   event.preventDefault();
@@ -190,7 +246,7 @@ try {
   report("start", true, "me=" + me.slice(-8));
   const last = localStorage.getItem(LAST_KEY);
   if (last) await open(last);
-  else screen("home");
+  else home();
 } catch (e) {
   fail("start", e);
 }

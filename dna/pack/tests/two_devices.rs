@@ -148,3 +148,19 @@ async fn empty_and_oversized_messages_are_refused() {
     }
     device.wait_for(&[]).await;
 }
+
+/// Un appareil qui arrive après coup reçoit l'historique d'un autre détenteur,
+/// même si l'auteur des messages est éteint.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_late_device_receives_history_even_if_the_author_is_gone() {
+    let secret = format!("tardif-{}", Timestamp::now().as_micros());
+    let author = Device::join(&secret).await;
+    let holder = Device::join(&secret).await;
+
+    assert!(author.send("avant ton arrivée").await);
+    holder.wait_for(&["avant ton arrivée"]).await;
+    author.runtime.stop().await.unwrap();
+
+    let late = Device::join(&secret).await;
+    late.wait_for(&["avant ton arrivée"]).await;
+}
