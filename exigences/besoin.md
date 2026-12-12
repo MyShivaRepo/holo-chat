@@ -29,6 +29,14 @@ pour les appareils Apple : **MacBook**, **iPhone**, **iPad**.
   (ex. iPhone ↔ MacBook, iPad ↔ iPhone).
 - Un Device resté hors ligne se met à jour à sa reconnexion.
 
+### B3. Mise en relation par QR code
+**User_A / Device_1 → User_B / Device_1**
+- User_A affiche un QR code sur son Device ; User_B le scanne pour
+  établir la conversation. Un seul scan suffit.
+- Aucune saisie d'identifiant n'est nécessaire.
+- Un Device sans caméra (ex. simulateur) peut afficher le QR code, ou
+  rejoindre une conversation en collant le code.
+
 ## 4. Contraintes connues
 - Cibles : macOS, iOS, iPadOS.
 - Un conductor Holochain natif sur iOS est expérimental
