@@ -19,6 +19,7 @@ const SPACE_KEY = "holochat.space.4";
 const NAME_KEY = "holochat.device-name.4";
 const CONTACT_CODE_KEY = "holochat.contact-code.4"; // code affiché, pas encore utilisé
 const DEVICE_CODE_KEY = "holochat.device-code.4";
+const WAITING_KEY = "holochat.waiting.4"; // association en cours : { count, until }
 const NEW_CONTACT = "New contact";
 const VIEWS = ["devices", "contacts", "chats", "settings", "contact", "chat", "code", "confirm", "scanning"];
 const TABS = ["devices", "contacts", "chats", "settings"];
@@ -142,6 +143,19 @@ async function addContact(secret) {
   contacts = await mySpace("get_contacts", false);
 }
 
+// ---------- Association en cours ----------
+
+/** Après une association : attendre de voir au moins `count` appareils (15 min au plus). */
+const expectDevices = (count) =>
+  localStorage.setItem(WAITING_KEY, JSON.stringify({ count, until: Date.now() + 15 * 60000 }));
+
+function renderWaiting() {
+  const waiting = JSON.parse(localStorage.getItem(WAITING_KEY) ?? "null");
+  const done = !waiting || devices.length >= waiting.count || Date.now() > waiting.until;
+  if (done) localStorage.removeItem(WAITING_KEY);
+  $("waiting").hidden = done;
+}
+
 // ---------- Listes ----------
 
 const row = (tag, ...children) => {
@@ -178,6 +192,7 @@ const isUnread = (secret) => {
 };
 
 function renderDevices() {
+  renderWaiting();
   const items = devices.map((d) => {
     const note = document.createElement("small");
     note.textContent = encodeHashToBase64(d.agent) === me ? "This device" : "";
@@ -356,6 +371,7 @@ async function joinSpace(space) {
   localStorage.setItem(SPACE_KEY, space);
   localStorage.setItem(GROUPED_KEY, "1");
   localStorage.removeItem(DEVICE_CODE_KEY);
+  expectDevices(2);
   synced = "";
   devices = [];
   for (const contact of before) await mySpace("add_contact", contact);
@@ -498,9 +514,11 @@ async function associate() {
   if (join) await joinSpace(secret);
   else {
     await call("me", secret, "offer_space", spaceSecret());
+    expectDevices(devices.length + 1);
     report("association", true, "space offered");
   }
-  status("Keep both apps open until your devices appear.");
+  status("");
+  renderDevices();
 }
 
 // ---------- Boutons ----------
