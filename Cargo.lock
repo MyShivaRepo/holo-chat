@@ -3086,6 +3086,7 @@ name = "holo-chat"
 version = "0.1.0"
 dependencies = [
  "holochain",
+ "libc",
  "log",
  "tauri",
  "tauri-build",

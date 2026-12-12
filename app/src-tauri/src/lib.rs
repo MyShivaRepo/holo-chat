@@ -11,7 +11,7 @@ use tauri_plugin_holochain::{
 };
 
 // Changer cet identifiant réinstalle la hApp sur les appareils existants.
-const APP_ID: &str = "holo-chat-1";
+const APP_ID: &str = "holo-chat-3";
 const HAPP_BUNDLE: &[u8] = include_bytes!("../../holo-chat.happ");
 
 /// Répertoire persistant des données Holochain.
@@ -59,16 +59,44 @@ fn report(step: String, ok: bool, detail: String) {
     }
 }
 
+/// iOS et macOS limitent par défaut à 256 fichiers ouverts, trop peu pour un
+/// conducteur : chaque conversation a ses propres bases de données.
+#[cfg(unix)]
+fn raise_open_files_limit() {
+    let mut limit = libc::rlimit {
+        rlim_cur: 0,
+        rlim_max: 0,
+    };
+    // SAFETY: `limit` est une structure valide, lue puis réécrite par le système.
+    unsafe {
+        if libc::getrlimit(libc::RLIMIT_NOFILE, &mut limit) == 0 {
+            limit.rlim_cur = limit.rlim_max.min(8192);
+            libc::setrlimit(libc::RLIMIT_NOFILE, &limit);
+        }
+    }
+}
+
+/// Seuls les appareils mobiles savent scanner un QR code (le Mac l'affiche).
+#[tauri::command]
+fn can_scan() -> bool {
+    cfg!(mobile)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(unix)]
+    raise_open_files_limit();
+
     tauri::Builder::default()
         .plugin(
             tauri_plugin_log::Builder::default()
+                // Assez grand pour que les avertissements réseau ne chassent pas nos lignes.
+                .max_file_size(2_000_000)
                 .level(log::LevelFilter::Warn)
                 .level_for("holo_chat_lib", log::LevelFilter::Info)
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![report])
+        .invoke_handler(tauri::generate_handler![report, can_scan])
         .setup(|app| {
             // Lecture des QR codes par la caméra (mobile uniquement).
             #[cfg(mobile)]
@@ -109,6 +137,14 @@ async fn open_main_window(handle: AppHandle) -> Result<(), Box<dyn Error>> {
     let plugin = handle.holochain()?;
 
     let runtime = plugin.runtime();
+
+    // Les hApps de versions précédentes restent sur disque mais ne doivent plus
+    // tourner : leurs cellules consomment fichiers et réseau.
+    for app in runtime.list_apps().await? {
+        if app.installed_app_id != APP_ID {
+            runtime.disable_app(app.installed_app_id).await?;
+        }
+    }
 
     // Install and enable the chat hApp on first run only. An app that is
     // already installed is left in whatever state it is in, so one a user

@@ -8,12 +8,33 @@ use std::time::Duration;
 
 const APP_ID: &str = "holo-chat";
 
+/// Comme l'app : lecture locale, avec une interrogation du réseau de temps en temps.
+fn network_turn() -> bool {
+    static CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    CALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) % 15 == 14
+}
+
 #[derive(Debug, serde::Deserialize)]
 #[allow(dead_code)]
 struct ChatMessage {
     author: AgentPubKey,
     sent_at: Timestamp,
     text: String,
+}
+
+async fn clone(runtime: &Runtime, role: &str, secret: &str) -> CellId {
+    let request = AppRequest::CreateCloneCell(Box::new(CreateCloneCellPayload {
+        role_name: role.into(),
+        modifiers: DnaModifiersOpt::none().with_network_seed(secret.to_string()),
+        membrane_proof: None,
+        name: None,
+        init_properties: None,
+    }));
+    let response = runtime.handle_app_request(APP_ID.into(), request).await.unwrap();
+    let AppResponse::CloneCellCreated(clone) = response else {
+        panic!("clone non créé : {response:?}");
+    };
+    clone.cell_id
 }
 
 struct Device {
@@ -23,7 +44,7 @@ struct Device {
 }
 
 impl Device {
-    /// Démarre un appareil et ouvre la conversation désignée par `secret`.
+    /// Démarre un appareil, installe la hApp et ouvre la conversation `secret`.
     async fn join(secret: &str) -> Self {
         let happ = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../app/holo-chat.happ"))
             .expect("lancer `npm run build:happ` avant les tests");
@@ -51,35 +72,34 @@ impl Device {
             .await
             .unwrap();
         runtime.enable_app(APP_ID.into()).await.unwrap();
-        let request = AppRequest::CreateCloneCell(Box::new(CreateCloneCellPayload {
-            role_name: "chat".into(),
-            modifiers: DnaModifiersOpt::none().with_network_seed(secret.to_string()),
-            membrane_proof: None,
-            name: None,
-            init_properties: None,
-        }));
-        let response = runtime.handle_app_request(APP_ID.into(), request).await.unwrap();
-        let AppResponse::CloneCellCreated(clone) = response else {
-            panic!("clone non créé : {response:?}");
-        };
+        let cell_id = clone(&runtime, "chat", secret).await;
         Device {
             runtime,
-            cell_id: clone.cell_id,
+            cell_id,
             _dir: dir,
         }
     }
 
+    /// Ouvre un autre espace (conversation ou espace privé) sur le même appareil.
+    async fn open(&self, role: &str, secret: &str) -> CellId {
+        clone(&self.runtime, role, secret).await
+    }
+
+    fn agent(&self) -> AgentPubKey {
+        self.cell_id.agent_pubkey().clone()
+    }
+
     /// Appel de zome signé, comme le fait la webview.
-    async fn call(&self, fn_name: &str, payload: ExternIO) -> AppResponse {
+    async fn call_cell(&self, cell_id: &CellId, zome: &str, fn_name: &str, payload: ExternIO) -> AppResponse {
         let nonce = Timestamp::now().as_micros().to_le_bytes();
         let mut bytes = [0u8; 32];
         bytes[..8].copy_from_slice(&nonce);
         let signed = self
             .runtime
             .sign_zome_call(ZomeCallParams {
-                provenance: self.cell_id.agent_pubkey().clone(),
-                cell_id: self.cell_id.clone(),
-                zome_name: "chat".into(),
+                provenance: cell_id.agent_pubkey().clone(),
+                cell_id: cell_id.clone(),
+                zome_name: zome.into(),
                 fn_name: fn_name.into(),
                 cap_secret: None,
                 payload,
@@ -94,6 +114,23 @@ impl Device {
             .unwrap()
     }
 
+    async fn call(&self, fn_name: &str, payload: ExternIO) -> AppResponse {
+        self.call_cell(&self.cell_id, "chat", fn_name, payload).await
+    }
+
+    /// Appel à l'espace privé ; `None` si le réseau n'est pas encore prêt.
+    async fn me<I, O>(&self, space: &CellId, fn_name: &str, payload: I) -> Option<O>
+    where
+        I: serde::Serialize + std::fmt::Debug,
+        O: serde::de::DeserializeOwned + std::fmt::Debug,
+    {
+        let payload = ExternIO::encode(payload).unwrap();
+        match self.call_cell(space, "me", fn_name, payload).await {
+            AppResponse::ZomeCalled(io) => Some(io.decode().unwrap()),
+            _ => None,
+        }
+    }
+
     /// `true` si le message a été accepté.
     async fn send(&self, text: &str) -> bool {
         let payload = ExternIO::encode(text).unwrap();
@@ -102,7 +139,7 @@ impl Device {
 
     /// Textes connus ; `None` si le réseau n'est pas encore prêt.
     async fn messages(&self) -> Option<Vec<String>> {
-        let payload = ExternIO::encode(()).unwrap();
+        let payload = ExternIO::encode(network_turn()).unwrap();
         let AppResponse::ZomeCalled(io) = self.call("get_messages", payload).await else {
             return None;
         };
@@ -163,4 +200,99 @@ async fn a_late_device_receives_history_even_if_the_author_is_gone() {
 
     let late = Device::join(&secret).await;
     late.wait_for(&["avant ton arrivée"]).await;
+}
+
+#[derive(Debug, serde::Deserialize)]
+struct MyDevice {
+    agent: AgentPubKey,
+    name: String,
+}
+
+#[derive(Debug, serde::Serialize)]
+struct ReadMark {
+    secret: String,
+    up_to: Timestamp,
+}
+
+/// Interroge jusqu'à obtenir une valeur qui convient.
+macro_rules! eventually {
+    ($what:expr, $value:expr, $ok:expr) => {{
+        let mut last = None;
+        let mut found = false;
+        for _ in 0..180 {
+            last = $value;
+            if last.as_ref().is_some_and($ok) {
+                found = true;
+                break;
+            }
+            tokio::time::sleep(Duration::from_secs(1)).await;
+        }
+        assert!(found, "{} : reçu {last:?}", $what);
+        last.unwrap()
+    }};
+}
+
+/// B2 : le Mac, associé à l'iPhone, retrouve les appareils, la conversation, ce qui
+/// a été lu, et reconnaît les messages de l'iPhone comme les siens.
+#[tokio::test(flavor = "multi_thread")]
+async fn my_devices_share_conversations_and_read_marks() {
+    let run = Timestamp::now().as_micros();
+    let (mine, talk) = (format!("moi-{run}"), format!("avec-b-{run}"));
+
+    let iphone = Device::join(&talk).await;
+    assert!(iphone.send("depuis mon iPhone").await);
+    let iphone_space = iphone.open("me", &mine).await;
+    let _: () = iphone.me(&iphone_space, "add_device", "iPhone").await.unwrap();
+    for _ in 0..2 {
+        let _: () = iphone.me(&iphone_space, "add_conversation", &talk).await.unwrap();
+    }
+
+    // Le Mac scanne le QR code : il ne reçoit que le secret personnel.
+    let mac = Device::join(&format!("brouillon-{run}")).await;
+    let mac_space = mac.open("me", &mine).await;
+    let _: () = mac.me(&mac_space, "add_device", "Mac").await.unwrap();
+
+    let secrets = eventually!(
+        "conversations vues par le Mac",
+        mac.me::<_, Vec<String>>(&mac_space, "get_conversations", network_turn()).await,
+        |s| !s.is_empty()
+    );
+    assert_eq!(secrets, vec![talk.clone()]);
+    let devices = eventually!(
+        "appareils vus par le Mac",
+        mac.me::<_, Vec<MyDevice>>(&mac_space, "get_devices", network_turn()).await,
+        |d| d.len() == 2
+    );
+    let iphone_entry = devices.iter().find(|d| d.name == "iPhone").unwrap();
+    assert_eq!(iphone_entry.agent, iphone.agent());
+
+    // Le Mac rejoint la conversation et reçoit l'historique.
+    let mac_talk = mac.open("chat", &secrets[0]).await;
+    eventually!(
+        "historique sur le Mac",
+        match mac.call_cell(&mac_talk, "chat", "get_messages", ExternIO::encode(network_turn()).unwrap()).await {
+            AppResponse::ZomeCalled(io) => Some(io.decode::<Vec<ChatMessage>>().unwrap()),
+            _ => None,
+        },
+        |m| m.len() == 1 && m[0].author == iphone.agent()
+    );
+
+    // Ce qui est lu sur un appareil l'est sur l'autre ; la date ne recule pas.
+    for up_to in [2_000, 1_000] {
+        let mark = ReadMark { secret: talk.clone(), up_to: Timestamp(up_to) };
+        let _: () = mac.me(&mac_space, "mark_read", mark).await.unwrap();
+    }
+    eventually!(
+        "lecture vue par l'iPhone",
+        iphone
+            .me::<_, std::collections::BTreeMap<String, Timestamp>>(&iphone_space, "get_read_marks", network_turn())
+            .await,
+        |marks| marks.get(&talk) == Some(&Timestamp(2_000))
+    );
+
+    // Sans le secret personnel, on ne voit rien de tout cela.
+    let stranger = Device::join(&format!("etranger-{run}")).await;
+    let stranger_space = stranger.open("me", &format!("autre-{run}")).await;
+    let seen: Option<Vec<String>> = stranger.me(&stranger_space, "get_conversations", network_turn()).await;
+    assert!(seen.unwrap_or_default().is_empty());
 }

@@ -1,6 +1,6 @@
 # Zomes de holo-chat, compilées en wasm : un workspace à part.
 [workspace]
-members = ["integrity", "coordinator"]
+members = ["integrity", "coordinator", "me_integrity", "me"]
 resolver = "2"
 
 [workspace.dependencies]

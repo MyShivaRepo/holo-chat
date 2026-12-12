@@ -14,7 +14,8 @@
       <ul id="list"></ul>
       <p id="empty" hidden>Aucune conversation pour l'instant.</p>
       <button id="create">Nouvelle conversation</button>
-      <button id="scan">Scanner un QR code</button>
+      <button id="scan" hidden>Scanner un QR code</button>
+      <button id="my-devices" class="link">Mes appareils</button>
       <form id="join">
         <input id="code" placeholder="ou coller un code" autocomplete="off" autocapitalize="off" spellcheck="false" />
         <button>Rejoindre</button>
@@ -27,7 +28,7 @@
         <strong>Conversation</strong>
         <button id="toggle-qr" class="link">QR code</button>
       </header>
-      <div id="share" hidden>
+      <div id="share" class="share" hidden>
         <div id="qr"></div>
         <p>Scannez ce code avec l'autre appareil.</p>
         <button id="copy">Copier le code</button>
@@ -37,6 +38,28 @@
         <input id="text" placeholder="Message" maxlength="4000" autocomplete="off" />
         <button>Envoyer</button>
       </form>
+    </section>
+
+    <section id="devices" hidden>
+      <header>
+        <button id="devices-back" class="link">‹ Retour</button>
+        <strong>Mes appareils</strong>
+        <span></span>
+      </header>
+      <ul id="device-list"></ul>
+      <button id="add-device">Associer un appareil</button>
+      <div id="device-share" class="share" hidden>
+        <div id="device-qr"></div>
+        <p>Scannez ce code avec votre autre appareil.<br />Il donne accès à toutes vos conversations.</p>
+        <button id="copy-device">Copier le code</button>
+      </div>
+    </section>
+
+    <section id="confirm" hidden>
+      <h2>Associer cet appareil ?</h2>
+      <p>Vos conversations seront partagées avec l'appareil qui a affiché ce code. N'acceptez que s'il est à vous.</p>
+      <button id="confirm-yes">Associer</button>
+      <button id="confirm-no" class="link">Annuler</button>
     </section>
 
     <section id="scanning" hidden>

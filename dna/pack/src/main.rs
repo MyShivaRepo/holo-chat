@@ -1,4 +1,4 @@
-//! Assemble les deux zomes compilées en `app/holo-chat.happ`.
+//! Assemble les zomes compilées en `app/holo-chat.happ` (rôles `chat` et `me`).
 use holochain_types::prelude::*;
 use std::path::PathBuf;
 
@@ -10,54 +10,55 @@ fn main() {
             .unwrap_or_else(|e| panic!("{name} introuvable ({e}) : lancer `npm run build:happ`"))
     };
 
-    let zome = |name: &str, file: &str, dependencies| ZomeManifest {
-        name: name.into(),
-        hash: None,
-        path: file.into(),
-        dependencies,
+    // Une DNA : une zome d'intégrité et une zome de coordination.
+    let dna = |dna_name: &str, integrity: &str, coordinator: &str| {
+        let zome = |name: &str, dependencies| ZomeManifest {
+            name: name.into(),
+            hash: None,
+            path: format!("{name}.wasm"),
+            dependencies,
+        };
+        let manifest = DnaManifest::current(
+            dna_name.into(),
+            None,
+            None,
+            vec![zome(integrity, None)],
+            vec![zome(
+                coordinator,
+                Some(vec![ZomeDependency {
+                    name: integrity.into(),
+                }]),
+            )],
+        );
+        let wasms = [integrity, coordinator]
+            .map(|name| (format!("{name}.wasm"), read(&format!("{name}.wasm")).into()));
+        DnaBundle::new(manifest.try_into().unwrap(), wasms.to_vec()).unwrap()
     };
-    let dna_manifest = DnaManifest::current(
-        "holo-chat".into(),
-        None,
-        None,
-        vec![zome("chat_integrity", "chat_integrity.wasm", None)],
-        vec![zome(
-            "chat",
-            "chat.wasm",
-            Some(vec![ZomeDependency {
-                name: "chat_integrity".into(),
-            }]),
-        )],
-    );
-    let dna = DnaBundle::new(
-        dna_manifest.try_into().unwrap(),
-        vec![
-            ("chat_integrity.wasm".into(), read("chat_integrity.wasm").into()),
-            ("chat.wasm".into(), read("chat.wasm").into()),
-        ],
-    )
-    .unwrap();
 
-    // Les conversations sont des clones. La cellule de base reste vide : Holochain
-    // 0.7.2 ne sait pas décrire une app sans elle (`CloneOnly` panique).
-    let role = AppRoleManifest {
-        name: "chat".into(),
+    // Les conversations et l'espace privé sont des clones. La cellule de base reste
+    // vide : Holochain 0.7.2 ne sait pas décrire une app sans elle (`CloneOnly` panique).
+    let role = |name: &str, clone_limit: u32| AppRoleManifest {
+        name: name.into(),
         dna: AppRoleDnaManifest {
-            path: Some("chat.dna".into()),
+            path: Some(format!("{name}.dna")),
             modifiers: DnaModifiersOpt::none(),
             installed_hash: None,
-            clone_limit: 100,
+            clone_limit,
         },
         provisioning: Some(CellProvisioning::Create { deferred: false }),
     };
     let manifest = AppManifestCurrentBuilder::default()
         .name("holo-chat".into())
         .description(None)
-        .roles(vec![role])
+        .roles(vec![role("chat", 100), role("me", 10)])
         .build()
         .unwrap()
         .into();
-    let happ = AppBundle::new(manifest, [("chat.dna".to_string(), dna)])
+    let dnas = [
+        ("chat.dna".to_string(), dna("holo-chat", "chat_integrity", "chat")),
+        ("me.dna".to_string(), dna("holo-chat-me", "me_integrity", "me")),
+    ];
+    let happ = AppBundle::new(manifest, dnas)
         .unwrap()
         .pack()
         .unwrap();

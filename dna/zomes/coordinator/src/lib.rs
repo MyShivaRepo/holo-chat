@@ -15,6 +15,16 @@ fn anchor() -> ExternResult<EntryHash> {
     Path::from("messages").path_entry_hash()
 }
 
+/// `network` : interroger aussi les autres appareils. Sinon on lit ce qui est déjà
+/// arrivé ici (par publication et « gossip »), sans charger le relais.
+fn sources(network: bool) -> (GetStrategy, GetOptions) {
+    if network {
+        (GetStrategy::Network, GetOptions::network())
+    } else {
+        (GetStrategy::Local, GetOptions::local())
+    }
+}
+
 #[hdk_extern]
 pub fn send_message(text: String) -> ExternResult<ActionHash> {
     let hash = create_entry(EntryTypes::Message(Message { text }))?;
@@ -24,10 +34,11 @@ pub fn send_message(text: String) -> ExternResult<ActionHash> {
 
 /// Tous les messages connus de la conversation, du plus ancien au plus récent.
 #[hdk_extern]
-pub fn get_messages(_: ()) -> ExternResult<Vec<ChatMessage>> {
+pub fn get_messages(network: bool) -> ExternResult<Vec<ChatMessage>> {
+    let (strategy, options) = sources(network);
     let links = get_links(
         LinkQuery::try_new(anchor()?, LinkTypes::Messages)?,
-        GetStrategy::default(),
+        strategy,
     )?;
     let mut messages = Vec::new();
     for link in links {
@@ -35,7 +46,7 @@ pub fn get_messages(_: ()) -> ExternResult<Vec<ChatMessage>> {
             continue;
         };
         // Un message pas encore arrivé sera lu à la prochaine interrogation.
-        let Some(record) = get(hash.clone(), GetOptions::default())? else {
+        let Some(record) = get(hash.clone(), options.clone())? else {
             continue;
         };
         let Ok(Some(message)) = record.entry().to_app_option::<Message>() else {
