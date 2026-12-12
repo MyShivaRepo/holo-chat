@@ -52,13 +52,14 @@ et associer un **appareil** (soi-même) sont deux actions distinctes.
 - **Navigation** : quatre sections en bas de l'écran, sur chaque application
   (iPhone et Mac) : **My Devices**, **My Contacts**, **My Chats**, **Settings**.
 - **My Devices** : tous les appareils d'un même User (soi-même), y compris
-  l'appareil courant. Le bouton **Associate Device** lit le QR code de
+  l'appareil courant. Le bouton **Scan new device** lit le QR code de
   l'appareil à associer ; cet appareil rejoint ceux déjà présents.
-- **My Contacts** : tous mes contacts. Le bouton **Connect Contact** lit le
+- **My Contacts** : tous mes contacts. Le bouton **Scan contact's code** lit le
   QR code du contact, qui est alors ajouté à la liste.
 - Il est possible d'associer un **label** à chaque contact. Ce label est privé
   et partagé entre mes appareils.
-- Chaque application peut afficher son propre QR code pour être lue.
+- Chaque application peut afficher son propre QR code pour être lue :
+  **Show this device's code** (My Devices), **Show my contact code** (My Contacts).
 - **My Chats** : les conversations, désignées par le label du contact.
 
 ## 4. Contraintes connues
