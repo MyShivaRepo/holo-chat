@@ -50,7 +50,7 @@ fn main() {
     let manifest = AppManifestCurrentBuilder::default()
         .name("holo-chat".into())
         .description(None)
-        .roles(vec![role("chat", 100), role("me", 10)])
+        .roles(vec![role("chat", 100), role("me", 100)])
         .build()
         .unwrap()
         .into();

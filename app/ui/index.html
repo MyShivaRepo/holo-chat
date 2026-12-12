@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,66 +7,102 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <p id="status">Démarrage…</p>
+    <p id="status">Starting…</p>
 
-    <section id="home" hidden>
-      <h1>holo-chat</h1>
-      <ul id="list"></ul>
-      <p id="empty" hidden>Aucune conversation pour l'instant.</p>
-      <button id="create">Nouvelle conversation</button>
-      <button id="scan" hidden>Scanner un QR code</button>
-      <button id="my-devices" class="link">Mes appareils</button>
-      <form id="join">
-        <input id="code" placeholder="ou coller un code" autocomplete="off" autocapitalize="off" spellcheck="false" />
-        <button>Rejoindre</button>
+    <section id="devices" hidden>
+      <h1>My Devices</h1>
+      <ul id="device-list" class="rows"></ul>
+      <button id="associate">Associate Device</button>
+      <button id="show-device" class="secondary">Show my QR code</button>
+    </section>
+
+    <section id="contacts" hidden>
+      <h1>My Contacts</h1>
+      <ul id="contact-list" class="rows"></ul>
+      <p id="no-contacts" class="empty">No contacts yet.</p>
+      <button id="connect">Connect Contact</button>
+      <button id="show-contact" class="secondary">Show my QR code</button>
+    </section>
+
+    <section id="chats" hidden>
+      <h1>My Chats</h1>
+      <ul id="chat-list" class="rows"></ul>
+      <p id="no-chats" class="empty">Connect a contact to start chatting.</p>
+    </section>
+
+    <section id="settings" hidden>
+      <h1>Settings</h1>
+      <label for="device-name">Name of this device</label>
+      <form id="name-form">
+        <input id="device-name" maxlength="60" autocomplete="off" />
+        <button>Save</button>
       </form>
+      <p id="version" class="hint"></p>
+    </section>
+
+    <section id="contact" hidden>
+      <header>
+        <button id="contact-back" class="link">‹ Back</button>
+        <strong>Contact</strong>
+        <span></span>
+      </header>
+      <label for="label">Label</label>
+      <form id="label-form">
+        <input id="label" maxlength="60" autocomplete="off" />
+        <button>Save</button>
+      </form>
+      <button id="open-chat" class="secondary">Open chat</button>
     </section>
 
     <section id="chat" hidden>
       <header>
-        <button id="back" class="link">‹ Retour</button>
-        <strong>Conversation</strong>
-        <button id="toggle-qr" class="link">QR code</button>
+        <button id="chat-back" class="link">‹ Back</button>
+        <strong id="chat-title"></strong>
+        <span></span>
       </header>
-      <div id="share" class="share" hidden>
-        <div id="qr"></div>
-        <p>Scannez ce code avec l'autre appareil.</p>
-        <button id="copy">Copier le code</button>
-      </div>
       <ul id="messages"></ul>
       <form id="send">
-        <input id="text" placeholder="Message" maxlength="4000" autocomplete="off" />
-        <button>Envoyer</button>
+        <input id="text" autocomplete="off" placeholder="Message" maxlength="4000" />
+        <button>Send</button>
       </form>
     </section>
 
-    <section id="devices" hidden>
+    <section id="code" hidden>
       <header>
-        <button id="devices-back" class="link">‹ Retour</button>
-        <strong>Mes appareils</strong>
+        <button id="code-back" class="link">‹ Back</button>
+        <strong id="code-title"></strong>
         <span></span>
       </header>
-      <ul id="device-list"></ul>
-      <button id="add-device">Associer un appareil</button>
-      <div id="device-share" class="share" hidden>
-        <div id="device-qr"></div>
-        <p>Scannez ce code avec votre autre appareil.<br />Il donne accès à toutes vos conversations.</p>
-        <button id="copy-device">Copier le code</button>
-      </div>
+      <div id="qr"></div>
+      <p id="code-hint"></p>
+      <button id="copy" class="secondary">Copy code</button>
     </section>
 
     <section id="confirm" hidden>
-      <h2>Associer cet appareil ?</h2>
-      <p>Vos conversations seront partagées avec l'appareil qui a affiché ce code. N'acceptez que s'il est à vous.</p>
-      <button id="confirm-yes">Associer</button>
-      <button id="confirm-no" class="link">Annuler</button>
+      <h2>Associate this device?</h2>
+      <p>It will receive all your contacts and chats. Accept only if this device is yours.</p>
+      <button id="confirm-yes">Associate</button>
+      <button id="confirm-no" class="link">Cancel</button>
     </section>
 
     <section id="scanning" hidden>
-      <div id="frame"></div>
-      <button id="cancel-scan">Annuler</button>
+      <p id="scan-title"></p>
+      <div id="frame"><video id="camera" playsinline muted></video></div>
+      <div id="scan-bottom">
+        <form id="paste">
+          <input id="pasted" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="or paste a code" />
+          <button>OK</button>
+        </form>
+        <button id="cancel-scan" class="secondary">Cancel</button>
+      </div>
     </section>
 
+    <nav id="tabs" hidden>
+      <button data-tab="devices">My Devices</button>
+      <button data-tab="contacts">My Contacts</button>
+      <button data-tab="chats">My Chats</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

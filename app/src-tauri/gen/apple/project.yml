@@ -45,7 +45,7 @@ targets:
       path: holo-chat_iOS/Info.plist
       properties:
         LSRequiresIPhoneOS: true
-        NSCameraUsageDescription: La caméra sert à scanner le QR code d'une conversation.
+        NSCameraUsageDescription: holo-chat uses the camera to scan QR codes.
         NSLocalNetworkUsageDescription: Holochain peers discover each other over the local network.
         UILaunchStoryboardName: LaunchScreen
         UIRequiredDeviceCapabilities: [arm64, metal]

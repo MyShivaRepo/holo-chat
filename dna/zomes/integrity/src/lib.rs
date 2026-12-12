@@ -10,16 +10,23 @@ pub struct Message {
     pub text: String,
 }
 
+/// Signale qu'un appareil a rejoint la conversation.
+#[hdk_entry_helper]
+#[derive(Clone, PartialEq)]
+pub struct Member {}
+
 #[derive(Serialize, Deserialize)]
 #[hdk_entry_types]
 #[unit_enum(UnitEntryTypes)]
 pub enum EntryTypes {
     Message(Message),
+    Member(Member),
 }
 
 #[hdk_link_types]
 pub enum LinkTypes {
     Messages,
+    Members,
 }
 
 #[hdk_extern]

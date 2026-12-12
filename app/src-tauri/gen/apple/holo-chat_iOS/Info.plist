@@ -21,7 +21,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>La caméra sert à scanner le QR code d&apos;une conversation.</string>
+	<string>holo-chat uses the camera to scan QR codes.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Holochain peers discover each other over the local network.</string>
 	<key>UILaunchStoryboardName</key>

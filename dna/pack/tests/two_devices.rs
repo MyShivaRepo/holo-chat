@@ -232,10 +232,23 @@ macro_rules! eventually {
     }};
 }
 
-/// B2 : le Mac, associé à l'iPhone, retrouve les appareils, la conversation, ce qui
-/// a été lu, et reconnaît les messages de l'iPhone comme les siens.
+#[derive(Debug, serde::Serialize, serde::Deserialize, PartialEq)]
+struct Contact {
+    secret: String,
+    label: String,
+}
+
+fn contact(secret: &str, label: &str) -> Contact {
+    Contact {
+        secret: secret.into(),
+        label: label.into(),
+    }
+}
+
+/// B2 et B4 : le Mac, associé par l'iPhone, retrouve les appareils, les contacts et
+/// leurs labels, ce qui a été lu, et reconnaît les messages de l'iPhone.
 #[tokio::test(flavor = "multi_thread")]
-async fn my_devices_share_conversations_and_read_marks() {
+async fn my_devices_share_contacts_and_read_marks() {
     let run = Timestamp::now().as_micros();
     let (mine, talk) = (format!("moi-{run}"), format!("avec-b-{run}"));
 
@@ -243,21 +256,31 @@ async fn my_devices_share_conversations_and_read_marks() {
     assert!(iphone.send("depuis mon iPhone").await);
     let iphone_space = iphone.open("me", &mine).await;
     let _: () = iphone.me(&iphone_space, "add_device", "iPhone").await.unwrap();
-    for _ in 0..2 {
-        let _: () = iphone.me(&iphone_space, "add_conversation", &talk).await.unwrap();
-    }
+    let _: () = iphone.me(&iphone_space, "add_contact", contact(&talk, "New contact")).await.unwrap();
+    let _: () = iphone.me(&iphone_space, "rename_contact", contact(&talk, "Alice")).await.unwrap();
+    // Ajouter à nouveau ne doit pas écraser le label choisi.
+    let _: () = iphone.me(&iphone_space, "add_contact", contact(&talk, "New contact")).await.unwrap();
 
-    // Le Mac scanne le QR code : il ne reçoit que le secret personnel.
+    // Le Mac affiche un code provisoire, l'iPhone le lit et lui désigne son espace.
+    let invite = format!("invitation-{run}");
     let mac = Device::join(&format!("brouillon-{run}")).await;
-    let mac_space = mac.open("me", &mine).await;
-    let _: () = mac.me(&mac_space, "add_device", "Mac").await.unwrap();
-
-    let secrets = eventually!(
-        "conversations vues par le Mac",
-        mac.me::<_, Vec<String>>(&mac_space, "get_conversations", network_turn()).await,
-        |s| !s.is_empty()
+    let mac_invite = mac.open("me", &invite).await;
+    let iphone_invite = iphone.open("me", &invite).await;
+    let _: () = iphone.me(&iphone_invite, "offer_space", &mine).await.unwrap();
+    let offered = eventually!(
+        "espace proposé au Mac",
+        mac.me::<_, Option<String>>(&mac_invite, "get_space_offer", network_turn()).await.flatten(),
+        |_| true
     );
-    assert_eq!(secrets, vec![talk.clone()]);
+    assert_eq!(offered, mine);
+
+    let mac_space = mac.open("me", &offered).await;
+    let _: () = mac.me(&mac_space, "add_device", "Mac").await.unwrap();
+    eventually!(
+        "contacts vus par le Mac",
+        mac.me::<_, Vec<Contact>>(&mac_space, "get_contacts", network_turn()).await,
+        |c| *c == vec![contact(&talk, "Alice")]
+    );
     let devices = eventually!(
         "appareils vus par le Mac",
         mac.me::<_, Vec<MyDevice>>(&mac_space, "get_devices", network_turn()).await,
@@ -267,7 +290,7 @@ async fn my_devices_share_conversations_and_read_marks() {
     assert_eq!(iphone_entry.agent, iphone.agent());
 
     // Le Mac rejoint la conversation et reçoit l'historique.
-    let mac_talk = mac.open("chat", &secrets[0]).await;
+    let mac_talk = mac.open("chat", &talk).await;
     eventually!(
         "historique sur le Mac",
         match mac.call_cell(&mac_talk, "chat", "get_messages", ExternIO::encode(network_turn()).unwrap()).await {
@@ -293,6 +316,26 @@ async fn my_devices_share_conversations_and_read_marks() {
     // Sans le secret personnel, on ne voit rien de tout cela.
     let stranger = Device::join(&format!("etranger-{run}")).await;
     let stranger_space = stranger.open("me", &format!("autre-{run}")).await;
-    let seen: Option<Vec<String>> = stranger.me(&stranger_space, "get_conversations", network_turn()).await;
+    let seen: Option<Vec<Contact>> = stranger.me(&stranger_space, "get_contacts", network_turn()).await;
     assert!(seen.unwrap_or_default().is_empty());
+}
+
+/// B3 : celui qui a affiché son code voit que l'autre a rejoint.
+#[tokio::test(flavor = "multi_thread")]
+async fn the_one_who_shows_the_code_sees_the_contact_join() {
+    let secret = format!("contact-{}", Timestamp::now().as_micros());
+    let shower = Device::join(&secret).await;
+    let scanner = Device::join(&secret).await;
+    for _ in 0..2 {
+        let joined = scanner.call("join", ExternIO::encode(()).unwrap()).await;
+        assert!(matches!(joined, AppResponse::ZomeCalled(_)));
+    }
+    eventually!(
+        "membres vus par celui qui a affiché le code",
+        match shower.call("get_members", ExternIO::encode(network_turn()).unwrap()).await {
+            AppResponse::ZomeCalled(io) => Some(io.decode::<Vec<AgentPubKey>>().unwrap()),
+            _ => None,
+        },
+        |m| *m == vec![scanner.agent()]
+    );
 }

@@ -1,6 +1,6 @@
 //! Envoi et lecture des messages d'une conversation.
 //! Une conversation = un clone de la DNA, isolé par son `network_seed`.
-use chat_integrity::{EntryTypes, LinkTypes, Message};
+use chat_integrity::{EntryTypes, LinkTypes, Member, Message};
 use hdk::prelude::*;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -61,4 +61,36 @@ pub fn get_messages(network: bool) -> ExternResult<Vec<ChatMessage>> {
     }
     messages.sort_by_key(|m| m.sent_at);
     Ok(messages)
+}
+
+fn members_anchor() -> ExternResult<EntryHash> {
+    Path::from("members").path_entry_hash()
+}
+
+/// Signale ma présence à l'autre (une seule fois).
+#[hdk_extern]
+pub fn join(_: ()) -> ExternResult<()> {
+    let me = agent_info()?.agent_initial_pubkey;
+    if get_members(false)?.contains(&me) {
+        return Ok(());
+    }
+    let hash = create_entry(EntryTypes::Member(Member {}))?;
+    create_link(members_anchor()?, hash, LinkTypes::Members, ())?;
+    Ok(())
+}
+
+/// Les appareils qui ont signalé leur présence.
+#[hdk_extern]
+pub fn get_members(network: bool) -> ExternResult<Vec<AgentPubKey>> {
+    let (strategy, _) = sources(network);
+    let mut members = Vec::new();
+    for link in get_links(
+        LinkQuery::try_new(members_anchor()?, LinkTypes::Members)?,
+        strategy,
+    )? {
+        if !members.contains(&link.author) {
+            members.push(link.author);
+        }
+    }
+    Ok(members)
 }

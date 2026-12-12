@@ -24,12 +24,18 @@ npm run build:mac -- --debug
 
 L'application est produite dans `target/debug/bundle/macos/holo-chat.app`.
 
-## Associer mes appareils
+## Utilisation
 
-Sur le premier appareil : « Mes appareils » puis « Associer un appareil ». Sur le
-second : « Scanner un QR code » (ou coller le code), puis « Associer ». Les deux
-applications doivent être ouvertes ; la première mise en relation peut prendre
-plusieurs minutes. Ce code donne accès à toutes les conversations.
+Quatre sections : **My Devices**, **My Contacts**, **My Chats**, **Settings**.
+Les deux applications doivent être ouvertes ; la première mise en relation peut
+prendre plusieurs minutes.
+
+- **Associer un appareil** : sur le nouvel appareil, « My Devices » puis « Show my
+  QR code » ; sur un appareil déjà à soi, « Associate Device », scanner puis
+  « Associate ». Ce code donne accès à tous les contacts et conversations.
+- **Ajouter un contact** : l'un touche « My Contacts » puis « Show my QR code » ;
+  l'autre « Connect Contact » et scanne. Chacun donne son propre label au contact.
+- Sans caméra (simulateur), coller le code.
 
 ## hApp
 

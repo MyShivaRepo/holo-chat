@@ -1,7 +1,7 @@
-//! Ce que mes appareils partagent : la liste des appareils, des conversations et
-//! ce qui a été lu. L'espace est un clone de la DNA, isolé par un secret personnel.
+//! Ce que mes appareils partagent : la liste des appareils, des contacts et ce
+//! qui a été lu. L'espace est un clone de la DNA, isolé par un secret personnel.
 use hdk::prelude::*;
-use me_integrity::{Conversation, Device, EntryTypes, LinkTypes, ReadMark};
+use me_integrity::{Contact, Device, EntryTypes, Invite, LinkTypes, ReadMark};
 use std::collections::BTreeMap;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -74,25 +74,48 @@ pub fn get_devices(network: bool) -> ExternResult<Vec<MyDevice>> {
     Ok(devices)
 }
 
+/// Ajoute un contact ; sans effet s'il existe déjà (son label est conservé).
 #[hdk_extern]
-pub fn add_conversation(secret: String) -> ExternResult<()> {
-    if get_conversations(false)?.contains(&secret) {
+pub fn add_contact(contact: Contact) -> ExternResult<()> {
+    if get_contacts(false)?.iter().any(|c| c.secret == contact.secret) {
         return Ok(());
     }
-    let hash = create_entry(EntryTypes::Conversation(Conversation { secret }))?;
-    create_link(anchor("conversations")?, hash, LinkTypes::Conversations, ())?;
+    rename_contact(contact)
+}
+
+/// Enregistre le label d'un contact : le dernier l'emporte.
+#[hdk_extern]
+pub fn rename_contact(contact: Contact) -> ExternResult<()> {
+    let hash = create_entry(EntryTypes::Contact(contact))?;
+    create_link(anchor("contacts")?, hash, LinkTypes::Contacts, ())?;
+    Ok(())
+}
+
+/// Mes contacts, dans l'ordre où ils ont été ajoutés.
+#[hdk_extern]
+pub fn get_contacts(network: bool) -> ExternResult<Vec<Contact>> {
+    let mut contacts: Vec<Contact> = Vec::new();
+    for (_, contact) in read_all::<Contact>("contacts", LinkTypes::Contacts, network)? {
+        match contacts.iter_mut().find(|c| c.secret == contact.secret) {
+            Some(known) => known.label = contact.label,
+            None => contacts.push(contact),
+        }
+    }
+    Ok(contacts)
+}
+
+/// Dans l'espace provisoire d'un nouvel appareil : lui indiquer l'espace à rejoindre.
+#[hdk_extern]
+pub fn offer_space(space: String) -> ExternResult<()> {
+    let hash = create_entry(EntryTypes::Invite(Invite { space }))?;
+    create_link(anchor("invites")?, hash, LinkTypes::Invites, ())?;
     Ok(())
 }
 
 #[hdk_extern]
-pub fn get_conversations(network: bool) -> ExternResult<Vec<String>> {
-    let mut secrets: Vec<String> = Vec::new();
-    for (_, conversation) in read_all::<Conversation>("conversations", LinkTypes::Conversations, network)? {
-        if !secrets.contains(&conversation.secret) {
-            secrets.push(conversation.secret);
-        }
-    }
-    Ok(secrets)
+pub fn get_space_offer(network: bool) -> ExternResult<Option<String>> {
+    let offers = read_all::<Invite>("invites", LinkTypes::Invites, network)?;
+    Ok(offers.into_iter().next().map(|(_, invite)| invite.space))
 }
 
 #[hdk_extern]

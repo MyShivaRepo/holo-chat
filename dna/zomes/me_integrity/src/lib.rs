@@ -1,5 +1,5 @@
 //! Espace privé entre les appareils d'un même utilisateur.
-//! Tout y est ajouté, rien n'est modifié ni effacé.
+//! Tout y est ajouté, rien n'est modifié ni effacé : la dernière valeur l'emporte.
 use hdi::prelude::*;
 
 pub const MAX_NAME_CHARS: usize = 60;
@@ -11,10 +11,12 @@ pub struct Device {
     pub name: String,
 }
 
+/// Un contact : la conversation partagée avec lui et le nom que je lui donne.
 #[hdk_entry_helper]
 #[derive(Clone, PartialEq)]
-pub struct Conversation {
+pub struct Contact {
     pub secret: String,
+    pub label: String,
 }
 
 #[hdk_entry_helper]
@@ -25,20 +27,29 @@ pub struct ReadMark {
     pub up_to: Timestamp,
 }
 
+/// Déposé dans l'espace provisoire d'un appareil à associer : l'espace à rejoindre.
+#[hdk_entry_helper]
+#[derive(Clone, PartialEq)]
+pub struct Invite {
+    pub space: String,
+}
+
 #[derive(Serialize, Deserialize)]
 #[hdk_entry_types]
 #[unit_enum(UnitEntryTypes)]
 pub enum EntryTypes {
     Device(Device),
-    Conversation(Conversation),
+    Contact(Contact),
     ReadMark(ReadMark),
+    Invite(Invite),
 }
 
 #[hdk_link_types]
 pub enum LinkTypes {
     Devices,
-    Conversations,
+    Contacts,
     ReadMarks,
+    Invites,
 }
 
 #[hdk_extern]
@@ -48,7 +59,9 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
     match op.flattened::<EntryTypes, LinkTypes>()? {
         FlatOp::CreateEntry(OpEntry::CreateEntry { app_entry, .. }) => match app_entry {
             EntryTypes::Device(d) if !fits(&d.name, MAX_NAME_CHARS) => invalid("nom d'appareil invalide"),
-            EntryTypes::Conversation(c) if !fits(&c.secret, MAX_SECRET_CHARS) => invalid("conversation invalide"),
+            EntryTypes::Contact(c) if !fits(&c.secret, MAX_SECRET_CHARS) => invalid("contact invalide"),
+            EntryTypes::Contact(c) if !fits(&c.label, MAX_NAME_CHARS) => invalid("label invalide"),
+            EntryTypes::Invite(i) if !fits(&i.space, MAX_SECRET_CHARS) => invalid("invitation invalide"),
             _ => Ok(ValidateCallbackResult::Valid),
         },
         FlatOp::Update(_) | FlatOp::Delete(_) => invalid("rien ne se modifie dans cet espace"),
