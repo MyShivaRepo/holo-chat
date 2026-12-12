@@ -10,8 +10,11 @@ import { Format, cancel, checkPermissions, requestPermissions, scan } from "@tau
 import jsQR from "jsqr";
 import QRCode from "qrcode";
 
-// Deux sortes de codes, pour qu'un contact ne soit jamais pris pour un appareil.
-const PREFIX = { contact: "holochat:contact:1:", device: "holochat:device:1:" };
+// Des codes distincts, pour qu'un contact ne soit jamais pris pour un appareil.
+// - device : montré par un appareil seul ; celui qui le lit lui désigne son espace.
+// - space : montré par un appareil déjà associé ; celui qui le lit rejoint cet espace.
+const PREFIX = { contact: "holochat:contact:1:", device: "holochat:device:1:", space: "holochat:space:1:" };
+const GROUPED_KEY = "holochat.grouped.4"; // cet appareil partage son espace
 const SPACE_KEY = "holochat.space.4";
 const NAME_KEY = "holochat.device-name.4";
 const CONTACT_CODE_KEY = "holochat.contact-code.4"; // code affiché, pas encore utilisé
@@ -104,6 +107,9 @@ const spaceSecret = () => {
 };
 const mySpace = (fn_name, payload) => call("me", spaceSecret(), fn_name, payload);
 
+/** Vrai dès que mon espace est partagé avec un autre appareil. */
+const grouped = () => devices.length > 1 || localStorage.getItem(GROUPED_KEY) === "1";
+
 const deviceName = () =>
   localStorage.getItem(NAME_KEY) ?? (/iPhone/.test(navigator.userAgent) ? "iPhone" : native ? "iPad" : "Mac");
 
@@ -118,6 +124,7 @@ async function sync() {
     await mySpace("add_device", deviceName());
     devices = await mySpace("get_devices", false);
   }
+  if (devices.length > 1) localStorage.setItem(GROUPED_KEY, "1");
   myAgents = new Set([me, ...devices.map((d) => encodeHashToBase64(d.agent))]);
   contacts = await mySpace("get_contacts", false);
   readMarks = await mySpace("get_read_marks", false);
@@ -313,20 +320,20 @@ const stored = (key) => {
 let codeShown = null; // { kind, value }
 
 async function showCode(kind) {
-  if (kind === "device" && devices.length > 1) {
-    return status("This device is already associated. Show the code on the new device.", true);
-  }
-  const secret = stored(kind === "device" ? DEVICE_CODE_KEY : CONTACT_CODE_KEY);
-  codeShown = { kind, value: PREFIX[kind] + secret };
+  // Un appareil déjà associé montre directement son espace : le nouveau le rejoint.
+  const sharing = kind === "device" && grouped();
+  const secret = sharing ? spaceSecret() : stored(kind === "device" ? DEVICE_CODE_KEY : CONTACT_CODE_KEY);
+  codeShown = { kind, devices: devices.length, value: PREFIX[sharing ? "space" : kind] + secret };
   $("qr").innerHTML = await QRCode.toString(codeShown.value, { type: "svg", margin: 2 });
-  $("code-title").textContent = kind === "device" ? "New device" : "My contact code";
+  $("code-title").textContent = kind === "device" ? "This device's code" : "My contact code";
   $("code-hint").textContent =
-    kind === "device"
-      ? "On your other device, open My Devices and tap Associate Device."
-      : "Your contact opens My Contacts and taps Connect Contact.";
+    kind === "contact"
+      ? "Your contact opens My Contacts and taps Scan contact's code."
+      : "On your other device, open My Devices and tap Scan device code." +
+        (sharing ? " Whoever scans this code gets all your contacts and chats." : "");
   status("");
   show("code");
-  await cellFor(kind === "device" ? "me" : "chat", secret);
+  if (!sharing) await cellFor(kind === "device" ? "me" : "chat", secret);
 }
 
 /** Attend que le code de contact affiché ait été lu par l'autre. */
@@ -343,22 +350,35 @@ async function watchContactCode() {
   status("Contact added.");
 }
 
-/** Sur un nouvel appareil : attend que l'appareil qui a lu le code désigne son espace. */
-async function watchDeviceCode() {
-  const secret = localStorage.getItem(DEVICE_CODE_KEY);
-  if (!secret || devices.length > 1) return;
-  askNetwork("offer", () => call("me", secret, "get_space_offer", true), 8000);
-  const space = await call("me", secret, "get_space_offer", false);
-  if (!space) return;
-  localStorage.removeItem(DEVICE_CODE_KEY);
-  // Mes contacts d'avant l'association rejoignent l'espace commun.
+/** Rejoint l'espace de mes autres appareils, avec les contacts déjà présents ici. */
+async function joinSpace(space) {
   const before = contacts;
   localStorage.setItem(SPACE_KEY, space);
+  localStorage.setItem(GROUPED_KEY, "1");
+  localStorage.removeItem(DEVICE_CODE_KEY);
   synced = "";
+  devices = [];
   for (const contact of before) await mySpace("add_contact", contact);
   await sync();
   report("association", true, "space joined");
+}
+
+/** Appareil seul qui a montré son code : attend que celui qui l'a lu désigne son espace. */
+async function watchDeviceCode() {
+  const secret = localStorage.getItem(DEVICE_CODE_KEY);
+  if (!secret || grouped()) return;
+  askNetwork("offer", () => call("me", secret, "get_space_offer", true), 8000);
+  const space = await call("me", secret, "get_space_offer", false);
+  if (!space) return;
+  await joinSpace(space);
   if (view === "code") show("devices");
+  status("Device associated.");
+}
+
+/** Appareil associé qui montre son code : revient à la liste quand le nouveau apparaît. */
+function watchNewDevice() {
+  if (view !== "code" || codeShown?.kind !== "device" || devices.length <= codeShown.devices) return;
+  show("devices");
   status("Device associated.");
 }
 
@@ -382,7 +402,7 @@ function closeScanner() {
 async function startScanner(kind) {
   scanKind = kind;
   $("scan-title").textContent =
-    kind === "device" ? "Scan the QR code shown by your new device" : "Scan your contact's QR code";
+    kind === "device" ? "Scan the QR code shown by your other device" : "Scan your contact's QR code";
   $("pasted").value = "";
   $("frame").hidden = false;
   status("");
@@ -436,16 +456,19 @@ async function useCode(code) {
   const found = Object.keys(PREFIX).find((k) => value.startsWith(PREFIX[k]) && value.length > PREFIX[k].length);
   closeScanner();
   if (!found) return status("This is not a holo-chat code.", true);
-  if (found !== kind) {
+  if ((found === "contact") !== (kind === "contact")) {
     return status(
-      found === "device" ? "This is a device code: use My Devices." : "This is a contact code: use My Contacts.",
+      found === "contact" ? "This is a contact code: use My Contacts." : "This is a device code: use My Devices.",
       true,
     );
   }
   const secret = value.slice(PREFIX[found].length);
-  if (found === "device") {
-    pending = secret;
-    return show("confirm");
+  if (found === "device") return confirmDevice({ join: false, secret });
+  if (found === "space") {
+    if (secret === spaceSecret()) return status("These two devices are already associated.", true);
+    // Changer de groupe laisserait mes autres appareils de côté.
+    if (grouped()) return status("Both devices already belong to different groups.", true);
+    return confirmDevice({ join: true, secret });
   }
   if (secret === localStorage.getItem(CONTACT_CODE_KEY)) return status("This is your own code.", true);
   status("Connecting…");
@@ -457,15 +480,27 @@ async function useCode(code) {
   status("Contact added.");
 }
 
-/** Sur l'appareil déjà à moi : désigne mon espace au nouvel appareil. */
+/** `join` : cet appareil rejoint l'autre ; sinon c'est l'autre qui nous rejoint. */
+function confirmDevice(request) {
+  pending = request;
+  $("confirm-title").textContent = request.join ? "Join your other devices?" : "Associate this device?";
+  $("confirm-text").textContent = request.join
+    ? "Your contacts and chats will be shared with them. Accept only if the code comes from your own device."
+    : "It will receive all your contacts and chats. Accept only if this device is yours.";
+  show("confirm");
+}
+
 async function associate() {
-  const secret = pending;
+  const { join, secret } = pending;
   pending = null;
   show("devices");
   status("Associating…");
-  await call("me", secret, "offer_space", spaceSecret());
-  report("association", true, "space offered");
-  status("Keep both apps open until the new device appears.");
+  if (join) await joinSpace(secret);
+  else {
+    await call("me", secret, "offer_space", spaceSecret());
+    report("association", true, "space offered");
+  }
+  status("Keep both apps open until your devices appear.");
 }
 
 // ---------- Boutons ----------
@@ -561,6 +596,7 @@ async function tick() {
     ["sync", sync],
     ["contact-code", watchContactCode],
     ["device-code", watchDeviceCode],
+    ["new-device", async () => watchNewDevice()],
     ["previews", refreshPreviews],
   ]) {
     try {

@@ -313,6 +313,21 @@ async fn my_devices_share_contacts_and_read_marks() {
         |marks| marks.get(&talk) == Some(&Timestamp(2_000))
     );
 
+    // Un troisième appareil rejoint le même espace : il voit les deux autres.
+    let ipad = Device::join(&format!("ipad-{run}")).await;
+    let ipad_space = ipad.open("me", &mine).await;
+    let _: () = ipad.me(&ipad_space, "add_device", "iPad").await.unwrap();
+    eventually!(
+        "trois appareils vus par l'iPad",
+        ipad.me::<_, Vec<MyDevice>>(&ipad_space, "get_devices", network_turn()).await,
+        |d| d.len() == 3
+    );
+    eventually!(
+        "l'iPad vu par l'iPhone",
+        iphone.me::<_, Vec<MyDevice>>(&iphone_space, "get_devices", network_turn()).await,
+        |d| d.len() == 3
+    );
+
     // Sans le secret personnel, on ne voit rien de tout cela.
     let stranger = Device::join(&format!("etranger-{run}")).await;
     let stranger_space = stranger.open("me", &format!("autre-{run}")).await;

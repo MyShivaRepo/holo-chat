@@ -12,16 +12,16 @@
     <section id="devices" hidden>
       <h1>My Devices</h1>
       <ul id="device-list" class="rows"></ul>
-      <button id="associate">Associate Device</button>
-      <button id="show-device" class="secondary">Show my QR code</button>
+      <button id="associate">Scan device code</button>
+      <button id="show-device" class="secondary">Show this device's code</button>
     </section>
 
     <section id="contacts" hidden>
       <h1>My Contacts</h1>
       <ul id="contact-list" class="rows"></ul>
       <p id="no-contacts" class="empty">No contacts yet.</p>
-      <button id="connect">Connect Contact</button>
-      <button id="show-contact" class="secondary">Show my QR code</button>
+      <button id="connect">Scan contact's code</button>
+      <button id="show-contact" class="secondary">Show my contact code</button>
     </section>
 
     <section id="chats" hidden>
@@ -79,8 +79,8 @@
     </section>
 
     <section id="confirm" hidden>
-      <h2>Associate this device?</h2>
-      <p>It will receive all your contacts and chats. Accept only if this device is yours.</p>
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
       <button id="confirm-yes">Associate</button>
       <button id="confirm-no" class="link">Cancel</button>
     </section>
