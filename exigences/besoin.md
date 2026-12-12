@@ -54,7 +54,7 @@ et associer un **appareil** (soi-même) sont deux actions distinctes.
 - **My Devices** : tous les appareils d'un même User (soi-même), y compris
   l'appareil courant. Le bouton **Associate Device** lit le QR code d'un autre
   appareil. Tout appareil, associé ou non, peut afficher son code
-  (**Show my QR code**) ; c'est toujours le nouvel appareil qui rejoint
+  (**Show my Device's QR code**) ; c'est toujours le nouvel appareil qui rejoint
   ceux déjà associés. Tant que les appareils ne se sont pas trouvés,
   l'application indique **Waiting for your other devices…**.
 - **My Contacts** : tous mes contacts. Le bouton **Connect Contact** lit le
@@ -62,7 +62,7 @@ et associer un **appareil** (soi-même) sont deux actions distinctes.
 - Il est possible d'associer un **label** à chaque contact. Ce label est privé
   et partagé entre mes appareils.
 - Chaque application peut afficher son propre QR code pour être lue :
-  **Show my QR code** (My Devices), **Show my QR code** (My Contacts).
+  **Show my Device's QR code** (My Devices), **Show my Contact's QR code** (My Contacts).
 - **My Chats** : les conversations, désignées par le label du contact.
 
 ## 4. Contraintes connues
