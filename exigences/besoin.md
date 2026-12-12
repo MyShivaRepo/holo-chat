@@ -28,6 +28,13 @@ pour les appareils Apple : **MacBook**, **iPhone**, **iPad**.
 - La synchronisation fonctionne entre Devices de types différents
   (ex. iPhone ↔ MacBook, iPad ↔ iPhone).
 - Un Device resté hors ligne se met à jour à sa reconnexion.
+- **Association d'appareils** : l'un des Devices affiche un QR code, l'autre
+  le scanne ; aucune saisie d'identifiant n'est nécessaire.
+- **Contenu synchronisé** : la liste de mes Devices, mes conversations, les
+  messages envoyés et reçus, et ce que j'ai lu.
+- Un Device nouvellement associé reçoit l'historique antérieur.
+- Sans serveur, un Device ne se met à jour que si un autre appareil détenant
+  les données est allumé avec l'application ouverte.
 
 ### B3. Mise en relation par QR code
 **User_A / Device_1 → User_B / Device_1**
