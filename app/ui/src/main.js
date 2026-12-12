@@ -340,10 +340,10 @@ async function showCode(kind) {
   const secret = sharing ? spaceSecret() : stored(kind === "device" ? DEVICE_CODE_KEY : CONTACT_CODE_KEY);
   codeShown = { kind, devices: devices.length, value: PREFIX[sharing ? "space" : kind] + secret };
   $("qr").innerHTML = await QRCode.toString(codeShown.value, { type: "svg", margin: 2 });
-  $("code-title").textContent = kind === "device" ? "This device's code" : "My contact code";
+  $("code-title").textContent = kind === "device" ? "My device code" : "My contact code";
   $("code-hint").textContent =
     kind === "contact"
-      ? "Your contact opens My Contacts and taps Scan contact's code."
+      ? "Your contact opens My Contacts and taps Scan contact code."
       : "On your other device, open My Devices and tap Scan device code." +
         (sharing ? " Whoever scans this code gets all your contacts and chats." : "");
   status("");
