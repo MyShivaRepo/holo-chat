@@ -12,6 +12,7 @@
     "@tauri-apps/api": "^2.12.4",
     "@tauri-apps/cli": "^2.12.4",
     "@tauri-apps/plugin-barcode-scanner": "^2.5.3",
+    "@tauri-apps/plugin-opener": "^2.7.3",
     "jsqr": "^1.4.0",
     "qrcode": "^1.5.4"
   },

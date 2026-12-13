@@ -6,9 +6,11 @@
 import { AppWebsocket, encodeHashToBase64 } from "@holochain/client";
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { Format, cancel, checkPermissions, requestPermissions, scan } from "@tauri-apps/plugin-barcode-scanner";
 import jsQR from "jsqr";
 import QRCode from "qrcode";
+import { splitLinks } from "./links.js";
 import { retraction, withoutRetracted } from "./retractions.js";
 import { swipeable } from "./swipe.js";
 
@@ -369,6 +371,21 @@ const render = () => {
 
 // ---------- Contact et conversation ----------
 
+/** Un lien d'un message : il s'ouvre dans le navigateur de l'appareil, pas dans l'application. */
+function link(label, url) {
+  const a = document.createElement("a");
+  a.href = url;
+  a.textContent = label;
+  a.onclick = (event) => {
+    event.preventDefault();
+    run("link", async () => {
+      await openUrl(url);
+      report("link", true, "opened");
+    })();
+  };
+  return a;
+}
+
 const askMessageRemoval = (secret, id) =>
   confirmAction(
     "Delete message",
@@ -442,7 +459,7 @@ function renderMessages(messages) {
     ...messages.map((m) => {
       const bubble = document.createElement("div");
       bubble.className = "bubble";
-      bubble.textContent = m.text;
+      bubble.append(...splitLinks(m.text).map(({ text, url }) => (url ? link(text, url) : text)));
       const time = document.createElement("time");
       time.textContent = clock(m.sent_at);
       bubble.append(time);

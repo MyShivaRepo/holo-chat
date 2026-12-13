@@ -97,6 +97,8 @@ pub fn run() {
                 .level_for("holo_chat_lib", log::LevelFilter::Info)
                 .build(),
         )
+        // Liens des messages : ouverts dans le navigateur de l'appareil.
+        .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![report, can_scan])
         .setup(|app| {
             // Lecture des QR codes par la caméra (mobile uniquement).

@@ -6,6 +6,10 @@
   ],
   "permissions": [
     "core:default",
-    "holochain:default"
+    "holochain:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "http://*" }, { "url": "https://*" }]
+    }
   ]
 }
