@@ -206,6 +206,14 @@ async fn a_late_device_receives_history_even_if_the_author_is_gone() {
 struct MyDevice {
     agent: AgentPubKey,
     name: String,
+    removed: bool,
+}
+
+#[derive(Debug, serde::Serialize, serde::Deserialize, PartialEq)]
+struct Removal {
+    kind: String,
+    id: String,
+    up_to: Timestamp,
 }
 
 #[derive(Debug, serde::Serialize)]
@@ -348,6 +356,65 @@ async fn my_devices_share_contacts_and_read_marks() {
     let stranger_space = stranger.open("me", &format!("autre-{run}")).await;
     let seen: Option<Vec<Contact>> = stranger.me(&stranger_space, "get_contacts", network_turn()).await;
     assert!(seen.unwrap_or_default().is_empty());
+}
+
+/// B5 : ce que je supprime sur un appareil disparaît sur les autres ; un appareil
+/// retiré l'apprend, et redevient actif s'il est réassocié.
+#[tokio::test(flavor = "multi_thread")]
+async fn removals_reach_my_other_devices() {
+    let run = Timestamp::now().as_micros();
+    let mine = format!("menage-{run}");
+    let phone = Device::join(&format!("tel-{run}")).await;
+    let mac = Device::join(&format!("ordi-{run}")).await;
+    let phone_space = phone.open("me", &mine).await;
+    let mac_space = mac.open("me", &mine).await;
+    let _: () = phone.me(&phone_space, "add_device", "iPhone").await.unwrap();
+    let _: () = mac.me(&mac_space, "add_device", "Mac").await.unwrap();
+    for secret in ["garde", "jette"] {
+        let _: () = phone.me(&phone_space, "add_contact", contact(secret, secret)).await.unwrap();
+    }
+    eventually!(
+        "deux appareils vus par l'iPhone",
+        phone.me::<_, Vec<MyDevice>>(&phone_space, "get_devices", network_turn()).await,
+        |d| d.len() == 2
+    );
+
+    let removal = |kind: &str, id: String| Removal { kind: kind.into(), id, up_to: Timestamp(5) };
+    for (kind, id) in [
+        ("Contact", "jette".to_string()),
+        ("Conversation", "garde".to_string()),
+        ("Message", "uhCkk-message".to_string()),
+        ("Device", mac.agent().to_string()),
+    ] {
+        let _: () = phone.me(&phone_space, "remove", removal(kind, id)).await.unwrap();
+    }
+    // Ajouter à nouveau un contact supprimé ne le fait pas revenir.
+    let _: () = phone.me(&phone_space, "add_contact", contact("jette", "retour")).await.unwrap();
+
+    eventually!(
+        "suppressions vues par le Mac",
+        mac.me::<_, Vec<Removal>>(&mac_space, "get_removals", network_turn()).await,
+        |r| r.len() == 4
+    );
+    eventually!(
+        "contacts restants sur le Mac",
+        mac.me::<_, Vec<Contact>>(&mac_space, "get_contacts", network_turn()).await,
+        |c| *c == vec![contact("garde", "garde")]
+    );
+    eventually!(
+        "le Mac se voit retiré",
+        mac.me::<_, Vec<MyDevice>>(&mac_space, "get_devices", network_turn()).await,
+        |d| d.iter().any(|d| d.agent == mac.agent() && d.removed)
+            && d.iter().any(|d| d.agent == phone.agent() && !d.removed)
+    );
+
+    // Réassocié : il s'inscrit à nouveau.
+    let _: () = mac.me(&mac_space, "add_device", "Mac").await.unwrap();
+    eventually!(
+        "le Mac de nouveau actif",
+        phone.me::<_, Vec<MyDevice>>(&phone_space, "get_devices", network_turn()).await,
+        |d| d.len() == 2 && d.iter().all(|d| !d.removed)
+    );
 }
 
 /// B3 : celui qui a affiché son code voit que l'autre a rejoint.

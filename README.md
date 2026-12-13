@@ -41,6 +41,10 @@ prendre plusieurs minutes.
   l'autre « Connect Contact ». Chacun donne son propre label au contact.
 - Sans caméra (simulateur), coller le code.
 
+Pour supprimer un contact, une conversation, un message ou un appareil, glisser la
+ligne de droite à gauche puis toucher **Delete**. La suppression vaut pour vos
+appareils seulement : elle masque les données sans les détruire chez votre contact.
+
 ## hApp
 
 Zomes dans `dna/zomes`, assemblage et tests dans `dna/pack`. Les tests jouent

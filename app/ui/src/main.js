@@ -9,19 +9,20 @@ import { invoke } from "@tauri-apps/api/core";
 import { Format, cancel, checkPermissions, requestPermissions, scan } from "@tauri-apps/plugin-barcode-scanner";
 import jsQR from "jsqr";
 import QRCode from "qrcode";
+import { swipeable } from "./swipe.js";
 
 // Des codes distincts, pour qu'un contact ne soit jamais pris pour un appareil.
 // - contact : suivi de « :nom », pour nommer le contact sans attendre le réseau.
 // - device : montré par un appareil seul ; celui qui le lit lui désigne son espace.
 // - space : montré par un appareil déjà associé ; celui qui le lit rejoint cet espace.
 const PREFIX = { contact: "holochat:contact:2:", device: "holochat:device:1:", space: "holochat:space:1:" };
-const GROUPED_KEY = "holochat.grouped.5"; // cet appareil partage son espace
-const SPACE_KEY = "holochat.space.5";
-const NAME_KEY = "holochat.device-name.5";
-const CONTACT_CODE_KEY = "holochat.contact-code.5"; // code affiché, pas encore utilisé
-const DEVICE_CODE_KEY = "holochat.device-code.5";
-const WAITING_KEY = "holochat.waiting.5"; // association en cours : { count, until }
-const USER_KEY = "holochat.user-name.5"; // nom sous lequel les autres me voient
+const GROUPED_KEY = "holochat.grouped.6"; // cet appareil partage son espace
+const SPACE_KEY = "holochat.space.6";
+const NAME_KEY = "holochat.device-name.6";
+const CONTACT_CODE_KEY = "holochat.contact-code.6"; // code affiché, pas encore utilisé
+const DEVICE_CODE_KEY = "holochat.device-code.6";
+const WAITING_KEY = "holochat.waiting.6"; // association en cours : { count, until }
+const USER_KEY = "holochat.user-name.6"; // nom sous lequel les autres me voient
 const NEW_CONTACT = "New contact";
 const VIEWS = ["devices", "contacts", "chats", "settings", "about", "contact", "chat", "code", "confirm", "scanning"];
 const TABS = ["devices", "contacts", "chats", "settings"];
@@ -50,10 +51,11 @@ let selected = null; // secret du contact affiché ou de la conversation ouverte
 let devices = [];
 let contacts = []; // { secret, label }
 let myAgents = new Set();
+let removals = []; // { kind, id, up_to } : ce que j'ai supprimé
 let readMarks = {}; // secret → date du dernier message lu, sur un de mes appareils
 const previews = new Map(); // secret → dernier message connu
 let shown = ""; // empreinte des messages affichés
-let pending = null; // code d'appareil à confirmer
+let pending = null; // action à confirmer
 let synced = ""; // dernier état journalisé
 
 function show(name) {
@@ -133,26 +135,88 @@ const userName = () => localStorage.getItem(USER_KEY) ?? "";
 /** Met en commun appareils, contacts et lectures avec mes autres appareils. */
 async function sync() {
   askNetwork("me", async () => {
-    for (const fn_name of ["get_devices", "get_contacts", "get_read_marks", "get_profile"]) await mySpace(fn_name, true);
+    for (const fn_name of ["get_devices", "get_contacts", "get_read_marks", "get_profile", "get_removals"]) await mySpace(fn_name, true);
   });
-  devices = await mySpace("get_devices", false);
-  const mine = devices.find((d) => encodeHashToBase64(d.agent) === me);
+  removals = await mySpace("get_removals", false);
+  let known = await mySpace("get_devices", false);
+  const mine = known.find((d) => encodeHashToBase64(d.agent) === me);
+  if (mine?.removed) return leaveSpace();
   if (mine?.name !== deviceName()) {
     await mySpace("add_device", deviceName());
-    devices = await mySpace("get_devices", false);
+    known = await mySpace("get_devices", false);
   }
+  devices = known.filter((d) => !d.removed);
   if (devices.length > 1) localStorage.setItem(GROUPED_KEY, "1");
-  myAgents = new Set([me, ...devices.map((d) => encodeHashToBase64(d.agent))]);
+  // Les messages d'un appareil retiré restent les miens.
+  myAgents = new Set([me, ...known.map((d) => encodeHashToBase64(d.agent))]);
   contacts = await mySpace("get_contacts", false);
   readMarks = await mySpace("get_read_marks", false);
   const profile = await mySpace("get_profile", false);
   if (profile) localStorage.setItem(USER_KEY, profile);
   // Rejoindre les conversations de mes contacts.
   for (const { secret } of contacts) await cellFor("chat", secret);
+  // Un contact supprimé sur un autre appareil : quitter son écran.
+  if ((view === "contact" || view === "chat") && !contacts.some((c) => c.secret === selected)) show(tab);
 
   const state = "devices=" + devices.length + " contacts=" + contacts.length;
   if (state !== synced) report("sync", true, (synced = state));
 }
+
+/** Cet appareil a été retiré depuis un autre : il repart seul, listes vides. */
+function leaveSpace() {
+  for (const key of [SPACE_KEY, GROUPED_KEY, DEVICE_CODE_KEY, CONTACT_CODE_KEY, WAITING_KEY]) localStorage.removeItem(key);
+  devices = [];
+  contacts = [];
+  removals = [];
+  readMarks = {};
+  previews.clear();
+  synced = "";
+  show("devices");
+  status("This device was removed from your devices.");
+  report("removal", true, "this device left the group");
+}
+
+// ---------- Supprimer ----------
+
+/** Les messages que je n'ai pas supprimés. */
+function visible(secret, messages) {
+  const cleared = Math.max(0, ...removals.filter((r) => r.kind === "Conversation" && r.id === secret).map((r) => r.up_to));
+  const hidden = new Set(removals.filter((r) => r.kind === "Message").map((r) => r.id));
+  return messages.filter((m) => m.sent_at > cleared && !hidden.has(encodeHashToBase64(m.hash)));
+}
+
+async function remove(kind, id, up_to = 0) {
+  await mySpace("remove", { kind, id, up_to });
+  await sync();
+  await refreshPreviews();
+  render();
+  if (view === "chat") await refreshChat();
+  status("Deleted.");
+  report("removal", true, kind);
+}
+
+function confirmAction(title, question, button, action, danger = false) {
+  pending = action;
+  $("confirm-title").textContent = title;
+  $("confirm-text").textContent = question;
+  $("confirm-yes").textContent = button;
+  $("confirm-yes").classList.toggle("danger", danger);
+  status("");
+  show("confirm");
+}
+
+/** Ne pas proposer « Delete » sans confirmation pour un contact ou un appareil. */
+const askRemoval = (title, question, kind, id) =>
+  confirmAction(
+    title,
+    question,
+    "Delete",
+    async () => {
+      show(tab);
+      await remove(kind, id);
+    },
+    true,
+  );
 
 const labelOf = (secret) => contacts.find((c) => c.secret === secret)?.label ?? NEW_CONTACT;
 
@@ -231,7 +295,12 @@ function renderDevices() {
     note.textContent = encodeHashToBase64(d.agent) === me ? "This device" : "";
     const main = span("", "main");
     main.append(span(d.name));
-    return row("div", main, note);
+    const li = row("div", main, note);
+    const id = encodeHashToBase64(d.agent);
+    if (id === me) return li;
+    return swipeable(li, () =>
+      askRemoval(`Delete ${d.name}?`, "It will leave your devices and empty its lists.", "Device", id),
+    );
   });
   fill("device-list", items, devices.map((d) => encodeHashToBase64(d.agent)));
 }
@@ -242,7 +311,9 @@ function renderContacts() {
     main.append(span(label));
     const li = row("button", main, span("›"));
     li.firstChild.onclick = () => openContact(secret);
-    return li;
+    return swipeable(li, () =>
+      askRemoval(`Delete ${label}?`, "The contact and its chat will disappear from all your devices.", "Contact", secret),
+    );
   });
   fill("contact-list", items, contacts.map((c) => c.secret));
   $("no-contacts").hidden = contacts.length > 0;
@@ -260,7 +331,9 @@ function renderChats() {
     const li = row("button", main, time);
     li.firstChild.classList.toggle("unread", isUnread(secret));
     li.firstChild.onclick = run("open", () => openChat(secret));
-    return li;
+    if (!last) return li;
+    const up_to = () => Math.max(Date.now() * 1000, previews.get(secret)?.sent_at ?? 0);
+    return swipeable(li, run("removal", () => remove("Conversation", secret, up_to())));
   });
   fill("chat-list", items, sorted.map((c) => c.secret + isUnread(c.secret)));
   $("no-chats").hidden = contacts.length > 0;
@@ -272,8 +345,9 @@ async function refreshPreviews() {
     contacts.map(async ({ secret }) => {
       try {
         askNetwork(secret, () => call("chat", secret, "get_messages", true));
-        const last = (await call("chat", secret, "get_messages", false)).at(-1);
+        const last = visible(secret, await call("chat", secret, "get_messages", false)).at(-1);
         if (last) previews.set(secret, last);
+        else previews.delete(secret);
       } catch (e) {
         // Réseau pas encore prêt : on garde l'aperçu précédent.
         report("preview", false, text(e).slice(0, 200));
@@ -316,7 +390,7 @@ async function refreshChat() {
   if (view !== "chat") return;
   try {
     askNetwork(secret, () => call("chat", secret, "get_messages", true));
-    const messages = await call("chat", secret, "get_messages", false);
+    const messages = visible(secret, await call("chat", secret, "get_messages", false));
     if (view !== "chat" || selected !== secret) return;
     status("");
     $("chat-title").textContent = labelOf(secret);
@@ -346,13 +420,16 @@ function renderMessages(messages) {
   shown = print;
   $("messages").replaceChildren(
     ...messages.map((m) => {
-      const li = document.createElement("li");
-      li.textContent = m.text;
-      if (isMine(m)) li.className = "mine";
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = m.text;
       const time = document.createElement("time");
       time.textContent = clock(m.sent_at);
-      li.append(time);
-      return li;
+      bubble.append(time);
+      const li = document.createElement("li");
+      if (isMine(m)) li.className = "mine";
+      li.append(bubble);
+      return swipeable(li, run("removal", () => remove("Message", encodeHashToBase64(m.hash))));
     }),
   );
   $("messages").scrollTop = $("messages").scrollHeight;
@@ -441,7 +518,10 @@ async function joinSpace(space) {
   expectDevices(2);
   synced = "";
   devices = [];
+  const mine = removals.filter((r) => r.kind !== "Device");
+  await mySpace("add_device", deviceName());
   for (const contact of before) await mySpace("add_contact", contact);
+  for (const removal of mine) await mySpace("remove", removal);
   await sync();
   report("association", true, "space joined");
 }
@@ -565,6 +645,9 @@ async function useCode(code) {
     return confirmDevice({ join: true, secret });
   }
   if (secret === localStorage.getItem(CONTACT_CODE_KEY)) return status("This is your own code.", true);
+  if (removals.some((r) => r.kind === "Contact" && r.id === secret)) {
+    return status("You deleted this contact. Ask for a new QR code.", true);
+  }
   status("Connecting…");
   await call("chat", secret, "join", userName());
   await addContact(secret, name || NEW_CONTACT);
@@ -577,17 +660,17 @@ async function useCode(code) {
 
 /** `join` : cet appareil rejoint l'autre ; sinon c'est l'autre qui nous rejoint. */
 function confirmDevice(request) {
-  pending = request;
-  $("confirm-title").textContent = request.join ? "Join your other devices?" : "Associate this device?";
-  $("confirm-text").textContent = request.join
-    ? "Your contacts and chats will be shared with them. Accept only if the code comes from your own device."
-    : "It will receive all your contacts and chats. Accept only if this device is yours.";
-  show("confirm");
+  confirmAction(
+    request.join ? "Join your other devices?" : "Associate this device?",
+    request.join
+      ? "Your contacts and chats will be shared with them. Accept only if the code comes from your own device."
+      : "It will receive all your contacts and chats. Accept only if this device is yours.",
+    "Associate",
+    () => associate(request),
+  );
 }
 
-async function associate() {
-  const { join, secret } = pending;
-  pending = null;
+async function associate({ join, secret }) {
   show("devices");
   status("Associating…");
   if (join) await joinSpace(secret);
@@ -658,7 +741,11 @@ $("copy").onclick = run("copy", async () => {
   $("copy").textContent = "Copied";
   setTimeout(() => ($("copy").textContent = "Copy code"), 1500);
 });
-$("confirm-yes").onclick = run("association", associate);
+$("confirm-yes").onclick = run("confirm", async () => {
+  const action = pending;
+  pending = null;
+  await action?.();
+});
 $("confirm-no").onclick = () => {
   pending = null;
   show(tab);

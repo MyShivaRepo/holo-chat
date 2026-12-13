@@ -11,7 +11,7 @@ use tauri_plugin_holochain::{
 };
 
 // Changer cet identifiant réinstalle la hApp sur les appareils existants.
-const APP_ID: &str = "holo-chat-5";
+const APP_ID: &str = "holo-chat-6";
 const HAPP_BUNDLE: &[u8] = include_bytes!("../../holo-chat.happ");
 
 /// Répertoire persistant des données Holochain.

@@ -24,7 +24,7 @@ header button { justify-self: start; }
 .rows { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; }
 .rows:empty { display: none; }
 .rows li { border-bottom: 1px solid var(--line); }
-.rows div, .rows button { display: flex; gap: 0.75rem; align-items: baseline; width: 100%; padding: 0.85rem 0; border-radius: 0; background: none; color: CanvasText; text-align: left; }
+.rows .swipe > *, .rows li > div:not(.swipe), .rows li > button:not(.delete) { display: flex; gap: 0.75rem; align-items: baseline; width: 100%; padding: 0.85rem 0; border-radius: 0; background: none; color: CanvasText; text-align: left; }
 .rows .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .rows .main span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .rows .main span + span { font-size: 0.85rem; opacity: 0.65; }
@@ -45,8 +45,9 @@ header button { justify-self: start; }
 #qr svg { width: min(75vw, 18rem); height: auto; border-radius: 8px; }
 
 #messages { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
-#messages li { align-self: flex-start; max-width: 80%; padding: 0.5rem 0.75rem; border-radius: 14px; background: var(--bubble); white-space: pre-wrap; overflow-wrap: anywhere; }
-#messages li.mine { align-self: flex-end; background: var(--accent); color: white; }
+#messages .swipe { display: flex; flex-direction: column; }
+#messages .bubble { align-self: flex-start; max-width: 80%; padding: 0.5rem 0.75rem; border-radius: 14px; background: var(--bubble); white-space: pre-wrap; overflow-wrap: anywhere; }
+#messages li.mine .bubble { align-self: flex-end; background: var(--accent); color: white; }
 #messages time { display: block; font-size: 0.7rem; opacity: 0.65; text-align: right; }
 
 /* Pendant un scan sur iPhone, la caméra est derrière la page : le fond doit être transparent. */
@@ -57,3 +58,11 @@ body:has(#scanning:not([hidden])) #status { display: none; }
 #frame { width: 16rem; height: 16rem; border: 3px solid white; border-radius: 16px; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45); overflow: hidden; }
 #camera { width: 100%; height: 100%; object-fit: cover; }
 #scan-bottom { position: relative; align-self: stretch; display: flex; flex-direction: column; gap: 0.5rem; }
+
+/* Suppression par glissement : le bouton est sous la ligne, qui coulisse. */
+.swipeable { position: relative; overflow: hidden; flex-shrink: 0; }
+.swipeable > .swipe { position: relative; background: Canvas; touch-action: pan-y; transition: margin 0.15s; }
+.swipeable.dragging > .swipe { transition: none; user-select: none; -webkit-user-select: none; }
+.swipeable > .delete { position: absolute; top: 0; bottom: 0; right: 0; width: 88px; padding: 0; border-radius: 0; background: #c5221f; color: white; visibility: hidden; }
+.swipeable.revealed > .delete { visibility: visible; }
+#confirm-yes.danger { background: #c5221f; }
