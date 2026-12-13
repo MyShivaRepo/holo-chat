@@ -34,9 +34,10 @@ header button { justify-self: start; }
 .empty { flex: 1; }
 
 #tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); margin-inline: -1rem; }
-#tabs button { background: none; color: color-mix(in srgb, CanvasText 55%, Canvas); border-radius: 0; padding: 0.8rem 0.1rem; font-size: 0.8rem; white-space: nowrap; }
+#tabs button { background: none; color: color-mix(in srgb, CanvasText 55%, Canvas); border-radius: 0; padding: 0.5rem 0.1rem; font-size: 0.75rem; white-space: nowrap; }
 #tabs button.active { color: var(--accent); font-weight: 600; }
-#tabs button.badge::after { content: "•"; margin-left: 0.2rem; color: var(--accent); }
+#tabs svg { display: block; width: 24px; height: 24px; margin: 0 auto 0.2rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#tabs button.badge span::after { content: "•"; margin-left: 0.2rem; color: var(--accent); }
 
 #code, #confirm { text-align: center; }
 #code { overflow-y: auto; }
