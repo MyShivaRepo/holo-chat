@@ -78,7 +78,9 @@ et associer un **appareil** (soi-même) sont deux actions distinctes.
   sur iPhone, iPad et Mac.
 - **Contact** (My Contacts) : le contact et sa conversation disparaissent.
 - **Conversation** (My Chats) : ses messages sont effacés, le contact reste.
-- **Message** (dans une conversation) : le message disparaît.
+- **Message** (dans une conversation) : seul son auteur peut le supprimer, après
+  confirmation. Il disparaît chez lui et chez son interlocuteur, sur tous leurs
+  appareils. Cette règle prime sur la « Portée » ci-dessous.
 - **Appareil** (My Devices) : il quitte mes appareils et vide ses listes à sa
   prochaine synchronisation. L'appareil courant ne peut pas être supprimé.
 - **Portée** : la suppression vaut pour tous mes appareils, et seulement pour
