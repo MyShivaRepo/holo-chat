@@ -17,7 +17,14 @@ pour les appareils Apple : **MacBook**, **iPhone**, **iPad**.
 **User_A / Device_1 ↔ User_B / Device_1**
 - User_A envoie un message depuis un de ses Devices et User_B le reçoit
   sur un de ses Devices, et inversement.
-- La communication est pair-à-pair, sans serveur central.
+- La communication est pair-à-pair, sans serveur central : aucun serveur ne
+  conserve de messages, de contacts ni de comptes, qui restent sur les Devices.
+- Deux services réseau sont néanmoins utilisés : la **mise en relation**
+  (*bootstrap*), pour que les Devices se trouvent, et le **relais**, quand ils ne
+  peuvent pas se connecter directement. Ils ne lisent pas le contenu, qui est
+  chiffré, mais voient des adresses réseau, des horaires et des volumes. Ce sont
+  aujourd'hui les serveurs d'essai de Holochain : à remplacer avant toute
+  publication.
 - Les Devices concernés peuvent être de n'importe quel type Apple.
 
 ### B2. Synchronisation inter-appareils
