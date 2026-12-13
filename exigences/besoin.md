@@ -51,6 +51,10 @@ et associer un **appareil** (soi-même) sont deux actions distinctes.
 - **Langue** : toute l'interface est en anglais.
 - **Navigation** : quatre sections en bas de l'écran, sur chaque application
   (iPhone et Mac) : **My Devices**, **My Contacts**, **My Chats**, **Settings**.
+- **Icônes** : chaque section porte une icône moderne au-dessus de son libellé :
+  **My Devices**, un ordinateur portable et un smartphone ; **My Contacts**, une
+  tête de personne stylisée, sans genre ; **My Chats**, deux bulles de
+  conversation imbriquées ; **Settings**, un engrenage stylisé.
 - **My Devices** : tous les appareils d'un même User (soi-même), y compris
   l'appareil courant. Le bouton **Associate Device** lit le QR code d'un autre
   appareil. Tout appareil, associé ou non, peut afficher son code
