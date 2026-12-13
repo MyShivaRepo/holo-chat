@@ -127,13 +127,28 @@ pub fn run() {
             relocate_keystore(&holochain_data_dir);
             app.handle().plugin(tauri_plugin_holochain::init(
                 vec_to_locked(vec![]),
-                HolochainPluginConfig::new(holochain_data_dir, NetworkConfig::default()),
+                HolochainPluginConfig::new(holochain_data_dir, network_config()),
             ))?;
 
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+/// Holochain ne rattrape les messages manqués que toutes les 2 à 5 minutes par
+/// défaut : trop lent pour une conversation.
+fn network_config() -> NetworkConfig {
+    NetworkConfig {
+        advanced: Some(serde_json::json!({
+            "k2Gossip": {
+                "initiateIntervalMs": 15_000,
+                "initiateJitterMs": 3_000,
+                "minInitiateIntervalMs": 15_000
+            }
+        })),
+        ..NetworkConfig::default()
+    }
 }
 
 async fn open_main_window(handle: AppHandle) -> Result<(), Box<dyn Error>> {
