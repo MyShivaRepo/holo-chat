@@ -1,57 +1,64 @@
 # holo-chat
 
-Holochain-powered chat for Apple devices. Besoin : [exigences](exigences/besoin.md).
+Holochain-powered chat for Apple devices. Requirements (in French):
+[exigences](exigences/besoin.md).
 
-## Construire (iOS)
+## Download
+
+Test builds for Mac are on the
+[Releases page](https://github.com/MyShivaRepo/holo-chat/releases). Each release
+explains how to install it. They need a Mac with Apple silicon.
+
+## Build (iOS)
 
 ```bash
 npm install
 ```
 
 ```bash
-APPLE_DEVELOPMENT_TEAM=<équipe> npm run build:ios -- --debug --target aarch64-sim
+APPLE_DEVELOPMENT_TEAM=<team> npm run build:ios -- --debug --target aarch64-sim
 ```
 
 ```bash
-APPLE_DEVELOPMENT_TEAM=<équipe> npm run build:ios -- --debug --export-method debugging
+APPLE_DEVELOPMENT_TEAM=<team> npm run build:ios -- --debug --export-method debugging
 ```
 
-## Construire (macOS)
+## Build (macOS)
 
 ```bash
 npm run build:mac -- --debug
 ```
 
-L'application est produite dans `target/debug/bundle/macos/holo-chat.app`.
+The application is produced in `target/debug/bundle/macos/holo-chat.app`.
 
-## Utilisation
+## Usage
 
-Au premier lancement, choisis le nom sous lequel tes contacts te verront. **Settings**
-contient **About Holo-Chat** (version), **About this User** (nom et QR code de contact) et
-**About this Device** (nom et QR code de l'appareil).
+On first launch, choose the name your contacts will see. **Settings** contains
+**About Holo-Chat** (version), **About this User** (name and contact QR code) and
+**About this Device** (name and device QR code).
 
-Quatre sections : **My Devices**, **My Contacts**, **My Chats**, **Settings**.
-Les deux applications doivent être ouvertes ; la première mise en relation peut
-prendre plusieurs minutes.
+Four sections: **My Devices**, **My Contacts**, **My Chats**, **Settings**.
+Both applications must be open; the first connection can take several minutes.
 
-- **Associer un appareil** : « My Devices » ; l'un touche « Show my Device's QR code », l'autre « Associate Device », puis « Associate ». Peu importe lequel
-  est déjà associé : le nouveau rejoint les autres. Ce code donne accès à tous les
-  contacts et conversations.
-- **Ajouter un contact** : l'un touche « My Contacts » puis « Show my Contact's QR code » ;
-  l'autre « Connect Contact ». Chacun donne son propre label au contact.
-- Sans caméra (simulateur), coller le code.
+- **Associate a device**: in “My Devices”, one taps “Show my Device's QR code”,
+  the other “Associate Device”, then “Associate”. It does not matter which one is
+  already associated: the new one joins the others. This code gives access to all
+  contacts and conversations.
+- **Add a contact**: one taps “My Contacts” then “Show my Contact's QR code”;
+  the other taps “Connect Contact”. Each gives their own label to the contact.
+- Without a camera (simulator), paste the code.
 
-Pour supprimer un contact, une conversation, un message ou un appareil, glisser la
-ligne de droite à gauche puis toucher **Delete**. La suppression vaut pour vos
-appareils seulement : elle masque les données sans les détruire chez votre contact.
+To delete a contact, a conversation, a message or a device, swipe the row from
+right to left, then tap **Delete**. The deletion applies to your devices only: it
+hides the data without destroying it on your contact's side.
 
-Seule exception, le message : seul son auteur peut le supprimer, et il disparaît alors
-chez les deux interlocuteurs. Il est masqué par l'application, pas détruit.
+Messages are the one exception: only the author can delete a message, and it then
+disappears for both people. The application hides it; it is not destroyed.
 
 ## hApp
 
-Zomes dans `dna/zomes`, assemblage et tests dans `dna/pack`. Les tests jouent
-plusieurs appareils sur le Mac et ont besoin d'Internet.
+Zomes are in `dna/zomes`, packaging and tests in `dna/pack`. The tests simulate
+several devices on the Mac and need Internet access.
 
 ```bash
 npm run test:happ
