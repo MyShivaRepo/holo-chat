@@ -73,6 +73,20 @@ et associer un **appareil** (soi-même) sont deux actions distinctes.
   commun à ses appareils. À la mise en relation, le contact est ajouté sous ce
   nom ; chacun peut ensuite le renommer pour lui seul (label).
 
+### B5. Suppression
+- **Geste** : glisser un élément de droite à gauche fait apparaître **Delete**,
+  sur iPhone, iPad et Mac.
+- **Contact** (My Contacts) : le contact et sa conversation disparaissent.
+- **Conversation** (My Chats) : ses messages sont effacés, le contact reste.
+- **Message** (dans une conversation) : le message disparaît.
+- **Appareil** (My Devices) : il quitte mes appareils et vide ses listes à sa
+  prochaine synchronisation. L'appareil courant ne peut pas être supprimé.
+- **Portée** : la suppression vaut pour tous mes appareils, et seulement pour
+  eux ; mon contact garde sa copie.
+- La suppression d'un contact ou d'un appareil demande une confirmation.
+- Elle masque les données sans les détruire à coup sûr, et ne protège pas
+  contre un appareil perdu ou volé.
+
 ## 4. Contraintes connues
 - Cibles : macOS, iOS, iPadOS.
 - Un conductor Holochain natif sur iOS est expérimental
