@@ -11,9 +11,10 @@ import jsQR from "jsqr";
 import QRCode from "qrcode";
 
 // Des codes distincts, pour qu'un contact ne soit jamais pris pour un appareil.
+// - contact : suivi de « :nom », pour nommer le contact sans attendre le réseau.
 // - device : montré par un appareil seul ; celui qui le lit lui désigne son espace.
 // - space : montré par un appareil déjà associé ; celui qui le lit rejoint cet espace.
-const PREFIX = { contact: "holochat:contact:1:", device: "holochat:device:1:", space: "holochat:space:1:" };
+const PREFIX = { contact: "holochat:contact:2:", device: "holochat:device:1:", space: "holochat:space:1:" };
 const GROUPED_KEY = "holochat.grouped.5"; // cet appareil partage son espace
 const SPACE_KEY = "holochat.space.5";
 const NAME_KEY = "holochat.device-name.5";
@@ -155,8 +156,8 @@ async function sync() {
 
 const labelOf = (secret) => contacts.find((c) => c.secret === secret)?.label ?? NEW_CONTACT;
 
-async function addContact(secret) {
-  await mySpace("add_contact", { secret, label: NEW_CONTACT });
+async function addContact(secret, label = NEW_CONTACT) {
+  await mySpace("add_contact", { secret, label });
   contacts = await mySpace("get_contacts", false);
 }
 
@@ -372,7 +373,8 @@ async function showCode(kind, about = false) {
   // Un appareil déjà associé montre directement son espace : le nouveau le rejoint.
   const sharing = kind === "device" && grouped();
   const secret = sharing ? spaceSecret() : stored(kind === "device" ? DEVICE_CODE_KEY : CONTACT_CODE_KEY);
-  codeShown = { kind, about, devices: devices.length, value: PREFIX[sharing ? "space" : kind] + secret };
+  const suffix = kind === "contact" ? ":" + encodeURIComponent(userName()) : "";
+  codeShown = { kind, about, devices: devices.length, value: PREFIX[sharing ? "space" : kind] + secret + suffix };
   $("code-title").textContent = about
     ? kind === "device"
       ? "About this Device"
@@ -547,7 +549,14 @@ async function useCode(code) {
       true,
     );
   }
-  const secret = value.slice(PREFIX[found].length);
+  // Un code de contact porte aussi le nom de celui qui le montre.
+  const [secret, encodedName = ""] = value.slice(PREFIX[found].length).split(":");
+  let name = "";
+  try {
+    name = decodeURIComponent(encodedName).trim().slice(0, 60);
+  } catch {
+    // Nom illisible : il arrivera par le réseau.
+  }
   if (found === "device") return confirmDevice({ join: false, secret });
   if (found === "space") {
     if (secret === spaceSecret()) return status("These two devices are already associated.", true);
@@ -558,9 +567,9 @@ async function useCode(code) {
   if (secret === localStorage.getItem(CONTACT_CODE_KEY)) return status("This is your own code.", true);
   status("Connecting…");
   await call("chat", secret, "join", userName());
-  await addContact(secret);
+  await addContact(secret, name || NEW_CONTACT);
   await adoptNames();
-  report("contact", true, "connected");
+  report("contact", true, name ? "connected with name" : "connected");
   render();
   openContact(secret);
   status("Contact added.");
