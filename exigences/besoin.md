@@ -55,6 +55,8 @@ et associer un **appareil** (soi-même) sont deux actions distinctes.
   **My Devices**, un ordinateur portable et un smartphone ; **My Contacts**, une
   tête de personne stylisée, sans genre ; **My Chats**, deux bulles de
   conversation imbriquées ; **Settings**, un engrenage stylisé.
+- **Liens** : les adresses web contenues dans un message sont cliquables et
+  s'ouvrent dans le navigateur de l'appareil.
 - **My Devices** : tous les appareils d'un même User (soi-même), y compris
   l'appareil courant. Le bouton **Associate Device** lit le QR code d'un autre
   appareil. Tout appareil, associé ou non, peut afficher son code
