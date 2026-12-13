@@ -64,6 +64,14 @@ et associer un **appareil** (soi-même) sont deux actions distinctes.
 - Chaque application peut afficher son propre QR code pour être lue :
   **Show my Device's QR code** (My Devices), **Show my Contact's QR code** (My Contacts).
 - **My Chats** : les conversations, désignées par le label du contact.
+- **Settings** : trois sous-sections, chacune avec un bouton **Back** :
+  - **About Holo-Chat** : la version courante du logiciel ;
+  - **About this User** : le nom de l'utilisateur et son QR code de contact ;
+  - **About this Device** : le nom de l'appareil et son QR code d'appareil.
+- **Nom d'utilisateur** : chaque utilisateur choisit, avant toute mise en
+  relation, le nom sous lequel il souhaite être vu par les autres. Il est
+  commun à ses appareils. À la mise en relation, le contact est ajouté sous ce
+  nom ; chacun peut ensuite le renommer pour lui seul (label).
 
 ## 4. Contraintes connues
 - Cibles : macOS, iOS, iPadOS.
