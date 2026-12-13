@@ -1,7 +1,7 @@
 //! Ce que mes appareils partagent : la liste des appareils, des contacts et ce
 //! qui a été lu. L'espace est un clone de la DNA, isolé par un secret personnel.
 use hdk::prelude::*;
-use me_integrity::{Contact, Device, EntryTypes, Invite, LinkTypes, ReadMark};
+use me_integrity::{Contact, Device, EntryTypes, Invite, LinkTypes, Profile, ReadMark};
 use std::collections::BTreeMap;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -72,6 +72,20 @@ pub fn get_devices(network: bool) -> ExternResult<Vec<MyDevice>> {
         }
     }
     Ok(devices)
+}
+
+/// Enregistre mon nom d'utilisateur : le dernier l'emporte.
+#[hdk_extern]
+pub fn set_profile(name: String) -> ExternResult<()> {
+    let hash = create_entry(EntryTypes::Profile(Profile { name }))?;
+    create_link(anchor("profile")?, hash, LinkTypes::Profiles, ())?;
+    Ok(())
+}
+
+#[hdk_extern]
+pub fn get_profile(network: bool) -> ExternResult<Option<String>> {
+    let names = read_all::<Profile>("profile", LinkTypes::Profiles, network)?;
+    Ok(names.into_iter().last().map(|(_, profile)| profile.name))
 }
 
 /// Ajoute un contact ; sans effet s'il existe déjà (son label est conservé).

@@ -214,6 +214,12 @@ struct ReadMark {
     up_to: Timestamp,
 }
 
+#[derive(Debug, serde::Deserialize, PartialEq)]
+struct Participant {
+    agent: AgentPubKey,
+    name: String,
+}
+
 /// Interroge jusqu'à obtenir une valeur qui convient.
 macro_rules! eventually {
     ($what:expr, $value:expr, $ok:expr) => {{
@@ -300,6 +306,15 @@ async fn my_devices_share_contacts_and_read_marks() {
         |m| m.len() == 1 && m[0].author == iphone.agent()
     );
 
+    // Le nom d'utilisateur est commun à mes appareils : le dernier l'emporte.
+    let _: () = iphone.me(&iphone_space, "set_profile", "Bern").await.unwrap();
+    let _: () = iphone.me(&iphone_space, "set_profile", "Bernard").await.unwrap();
+    eventually!(
+        "nom vu par le Mac",
+        mac.me::<_, Option<String>>(&mac_space, "get_profile", network_turn()).await.flatten(),
+        |name| name == "Bernard"
+    );
+
     // Ce qui est lu sur un appareil l'est sur l'autre ; la date ne recule pas.
     for up_to in [2_000, 1_000] {
         let mark = ReadMark { secret: talk.clone(), up_to: Timestamp(up_to) };
@@ -341,16 +356,16 @@ async fn the_one_who_shows_the_code_sees_the_contact_join() {
     let secret = format!("contact-{}", Timestamp::now().as_micros());
     let shower = Device::join(&secret).await;
     let scanner = Device::join(&secret).await;
-    for _ in 0..2 {
-        let joined = scanner.call("join", ExternIO::encode(()).unwrap()).await;
+    for name in ["Bo", "Bob", "Bob"] {
+        let joined = scanner.call("join", ExternIO::encode(name).unwrap()).await;
         assert!(matches!(joined, AppResponse::ZomeCalled(_)));
     }
     eventually!(
         "membres vus par celui qui a affiché le code",
         match shower.call("get_members", ExternIO::encode(network_turn()).unwrap()).await {
-            AppResponse::ZomeCalled(io) => Some(io.decode::<Vec<AgentPubKey>>().unwrap()),
+            AppResponse::ZomeCalled(io) => Some(io.decode::<Vec<Participant>>().unwrap()),
             _ => None,
         },
-        |m| *m == vec![scanner.agent()]
+        |m| *m == vec![Participant { agent: scanner.agent(), name: "Bob".into() }]
     );
 }

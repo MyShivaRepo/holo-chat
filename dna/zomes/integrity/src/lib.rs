@@ -10,10 +10,15 @@ pub struct Message {
     pub text: String,
 }
 
-/// Signale qu'un appareil a rejoint la conversation.
+/// Longueur maximale d'un nom d'utilisateur, en caractères.
+pub const MAX_NAME_CHARS: usize = 60;
+
+/// Signale qu'un appareil a rejoint la conversation, sous le nom de son utilisateur.
 #[hdk_entry_helper]
 #[derive(Clone, PartialEq)]
-pub struct Member {}
+pub struct Member {
+    pub name: String,
+}
 
 #[derive(Serialize, Deserialize)]
 #[hdk_entry_types]
@@ -44,6 +49,12 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
             } else {
                 Ok(ValidateCallbackResult::Valid)
             }
+        }
+        FlatOp::CreateEntry(OpEntry::CreateEntry {
+            app_entry: EntryTypes::Member(member),
+            ..
+        }) if member.name.trim().is_empty() || member.name.chars().count() > MAX_NAME_CHARS => {
+            invalid("nom invalide")
         }
         FlatOp::Update(_) | FlatOp::Delete(_) => invalid("un message ne se modifie pas"),
         FlatOp::Link(OpLink::DeleteLink { .. }) => invalid("un message ne s'efface pas"),

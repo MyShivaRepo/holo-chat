@@ -26,6 +26,10 @@ L'application est produite dans `target/debug/bundle/macos/holo-chat.app`.
 
 ## Utilisation
 
+Au premier lancement, choisis le nom sous lequel tes contacts te verront. **Settings**
+contient **About Holo-Chat** (version), **About this User** (nom et QR code de contact) et
+**About this Device** (nom et QR code de l'appareil).
+
 Quatre sections : **My Devices**, **My Contacts**, **My Chats**, **Settings**.
 Les deux applications doivent être ouvertes ; la première mise en relation peut
 prendre plusieurs minutes.

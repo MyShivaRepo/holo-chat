@@ -39,6 +39,8 @@ header button { justify-self: start; }
 #tabs button.badge::after { content: "•"; margin-left: 0.2rem; color: var(--accent); }
 
 #code, #confirm { text-align: center; }
+#code { overflow-y: auto; }
+#name-form { text-align: left; }
 #confirm { justify-content: center; }
 #qr svg { width: min(75vw, 18rem); height: auto; border-radius: 8px; }
 

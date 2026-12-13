@@ -14,14 +14,15 @@ import QRCode from "qrcode";
 // - device : montré par un appareil seul ; celui qui le lit lui désigne son espace.
 // - space : montré par un appareil déjà associé ; celui qui le lit rejoint cet espace.
 const PREFIX = { contact: "holochat:contact:1:", device: "holochat:device:1:", space: "holochat:space:1:" };
-const GROUPED_KEY = "holochat.grouped.4"; // cet appareil partage son espace
-const SPACE_KEY = "holochat.space.4";
-const NAME_KEY = "holochat.device-name.4";
-const CONTACT_CODE_KEY = "holochat.contact-code.4"; // code affiché, pas encore utilisé
-const DEVICE_CODE_KEY = "holochat.device-code.4";
-const WAITING_KEY = "holochat.waiting.4"; // association en cours : { count, until }
+const GROUPED_KEY = "holochat.grouped.5"; // cet appareil partage son espace
+const SPACE_KEY = "holochat.space.5";
+const NAME_KEY = "holochat.device-name.5";
+const CONTACT_CODE_KEY = "holochat.contact-code.5"; // code affiché, pas encore utilisé
+const DEVICE_CODE_KEY = "holochat.device-code.5";
+const WAITING_KEY = "holochat.waiting.5"; // association en cours : { count, until }
+const USER_KEY = "holochat.user-name.5"; // nom sous lequel les autres me voient
 const NEW_CONTACT = "New contact";
-const VIEWS = ["devices", "contacts", "chats", "settings", "contact", "chat", "code", "confirm", "scanning"];
+const VIEWS = ["devices", "contacts", "chats", "settings", "about", "contact", "chat", "code", "confirm", "scanning"];
 const TABS = ["devices", "contacts", "chats", "settings"];
 const $ = (id) => document.getElementById(id);
 
@@ -69,6 +70,18 @@ const clones = async (role) => {
   return (info.cell_info[role] ?? []).filter((c) => c.type === "cloned").map((c) => c.value);
 };
 
+/** La base du conductor peut être brièvement verrouillée par une autre écriture. */
+async function retry(action) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await action();
+    } catch (e) {
+      if (attempt >= 5 || !/database is locked/.test(text(e))) throw e;
+      await new Promise((resolve) => setTimeout(resolve, 300 * attempt));
+    }
+  }
+}
+
 const joining = new Map(); // évite de créer deux fois le même clone
 /** La cellule du secret donné, créée au besoin. */
 function cellFor(role, secret) {
@@ -78,7 +91,7 @@ function cellFor(role, secret) {
       .then(
         (cells) =>
           cells.find((c) => c.dna_modifiers.network_seed === secret) ??
-          client.createCloneCell({ role_name: role, modifiers: { network_seed: secret } }),
+          retry(() => client.createCloneCell({ role_name: role, modifiers: { network_seed: secret } })),
       )
       .finally(() => joining.delete(key));
     joining.set(key, cell);
@@ -88,7 +101,7 @@ function cellFor(role, secret) {
 
 async function call(role, secret, fn_name, payload = null) {
   const { cell_id } = await cellFor(role, secret);
-  return client.callZome({ cell_id, zome_name: role, fn_name, payload });
+  return retry(() => client.callZome({ cell_id, zome_name: role, fn_name, payload }));
 }
 
 const askedAt = new Map();
@@ -114,10 +127,12 @@ const grouped = () => devices.length > 1 || localStorage.getItem(GROUPED_KEY) ==
 const deviceName = () =>
   localStorage.getItem(NAME_KEY) ?? (/iPhone/.test(navigator.userAgent) ? "iPhone" : native ? "iPad" : "Mac");
 
+const userName = () => localStorage.getItem(USER_KEY) ?? "";
+
 /** Met en commun appareils, contacts et lectures avec mes autres appareils. */
 async function sync() {
   askNetwork("me", async () => {
-    for (const fn_name of ["get_devices", "get_contacts", "get_read_marks"]) await mySpace(fn_name, true);
+    for (const fn_name of ["get_devices", "get_contacts", "get_read_marks", "get_profile"]) await mySpace(fn_name, true);
   });
   devices = await mySpace("get_devices", false);
   const mine = devices.find((d) => encodeHashToBase64(d.agent) === me);
@@ -129,6 +144,8 @@ async function sync() {
   myAgents = new Set([me, ...devices.map((d) => encodeHashToBase64(d.agent))]);
   contacts = await mySpace("get_contacts", false);
   readMarks = await mySpace("get_read_marks", false);
+  const profile = await mySpace("get_profile", false);
+  if (profile) localStorage.setItem(USER_KEY, profile);
   // Rejoindre les conversations de mes contacts.
   for (const { secret } of contacts) await cellFor("chat", secret);
 
@@ -141,6 +158,21 @@ const labelOf = (secret) => contacts.find((c) => c.secret === secret)?.label ?? 
 async function addContact(secret) {
   await mySpace("add_contact", { secret, label: NEW_CONTACT });
   contacts = await mySpace("get_contacts", false);
+}
+
+/** Un contact pas encore nommé prend le nom qu'il s'est choisi. */
+async function adoptNames() {
+  for (const { secret, label } of contacts) {
+    if (label !== NEW_CONTACT) continue;
+    askNetwork("name:" + secret, () => call("chat", secret, "get_members", true), 8000);
+    const members = await call("chat", secret, "get_members", false);
+    const other = members.find((m) => !myAgents.has(encodeHashToBase64(m.agent)));
+    if (!other || other.name === NEW_CONTACT) continue;
+    await mySpace("rename_contact", { secret, label: other.name });
+    contacts = await mySpace("get_contacts", false);
+    if (view === "contact" && selected === secret && !$("label").value) $("label").value = other.name;
+    report("contact", true, "name received");
+  }
 }
 
 // ---------- Association en cours ----------
@@ -332,23 +364,55 @@ const stored = (key) => {
   if (!localStorage.getItem(key)) localStorage.setItem(key, crypto.randomUUID());
   return localStorage.getItem(key);
 };
-let codeShown = null; // { kind, value }
+let codeShown = null; // { kind, about, value }
 
-async function showCode(kind) {
+/** `about` : depuis Settings, avec le nom de l'utilisateur ou de l'appareil. */
+async function showCode(kind, about = false) {
+  const named = kind === "device" || !!userName();
   // Un appareil déjà associé montre directement son espace : le nouveau le rejoint.
   const sharing = kind === "device" && grouped();
   const secret = sharing ? spaceSecret() : stored(kind === "device" ? DEVICE_CODE_KEY : CONTACT_CODE_KEY);
-  codeShown = { kind, devices: devices.length, value: PREFIX[sharing ? "space" : kind] + secret };
-  $("qr").innerHTML = await QRCode.toString(codeShown.value, { type: "svg", margin: 2 });
-  $("code-title").textContent = kind === "device" ? "My device code" : "My contact code";
-  $("code-hint").textContent =
-    kind === "contact"
+  codeShown = { kind, about, devices: devices.length, value: PREFIX[sharing ? "space" : kind] + secret };
+  $("code-title").textContent = about
+    ? kind === "device"
+      ? "About this Device"
+      : "About this User"
+    : kind === "device"
+      ? "My device code"
+      : "My contact code";
+  // Sans nom d'utilisateur, on le demande avant de montrer le code de contact.
+  $("name-form").hidden = !about && named;
+  $("name").value = kind === "device" ? deviceName() : userName();
+  $("name").placeholder = kind === "device" ? "Name of this device" : "Your name";
+  $("qr").innerHTML = named ? await QRCode.toString(codeShown.value, { type: "svg", margin: 2 }) : "";
+  $("copy").hidden = !named;
+  $("code-hint").textContent = !named
+    ? "Choose the name your contacts will see, then tap Save."
+    : kind === "contact"
       ? "Your contact opens My Contacts and taps Connect Contact."
       : "On your other device, open My Devices and tap Associate Device." +
         (sharing ? " Whoever scans this code gets all your contacts and chats." : "");
   status("");
   show("code");
-  if (!sharing) await cellFor(kind === "device" ? "me" : "chat", secret);
+  if (!named || sharing) return;
+  await cellFor(kind === "device" ? "me" : "chat", secret);
+  if (kind === "contact") await call("chat", secret, "join", userName());
+}
+
+async function saveName() {
+  const name = $("name").value.trim();
+  if (!name) return;
+  const { kind, about } = codeShown;
+  if (kind === "device") {
+    localStorage.setItem(NAME_KEY, name);
+    await sync();
+  } else {
+    await mySpace("set_profile", name);
+    localStorage.setItem(USER_KEY, name);
+  }
+  $("name").blur();
+  await showCode(kind, about);
+  status("Saved.");
 }
 
 /** Attend que le code de contact affiché ait été lu par l'autre. */
@@ -357,9 +421,10 @@ async function watchContactCode() {
   if (!secret) return;
   askNetwork("members", () => call("chat", secret, "get_members", true), 8000);
   const members = await call("chat", secret, "get_members", false);
-  if (!members.some((agent) => !myAgents.has(encodeHashToBase64(agent)))) return;
+  if (!members.some((m) => !myAgents.has(encodeHashToBase64(m.agent)))) return;
   localStorage.removeItem(CONTACT_CODE_KEY);
   await addContact(secret);
+  await adoptNames();
   report("contact", true, "joined by the other side");
   if (view === "code" && codeShown?.kind === "contact") openContact(secret);
   status("Contact added.");
@@ -416,6 +481,10 @@ function closeScanner() {
 }
 
 async function startScanner(kind) {
+  if (kind === "contact" && !userName()) {
+    await showCode("contact", true);
+    return;
+  }
   scanKind = kind;
   $("scan-title").textContent =
     kind === "device" ? "Scan the QR code shown by your other device" : "Scan your contact's QR code";
@@ -488,8 +557,9 @@ async function useCode(code) {
   }
   if (secret === localStorage.getItem(CONTACT_CODE_KEY)) return status("This is your own code.", true);
   status("Connecting…");
-  await call("chat", secret, "join");
+  await call("chat", secret, "join", userName());
   await addContact(secret);
+  await adoptNames();
   report("contact", true, "connected");
   render();
   openContact(secret);
@@ -565,15 +635,15 @@ $("label-form").onsubmit = (event) => {
 };
 $("name-form").onsubmit = (event) => {
   event.preventDefault();
-  const name = $("device-name").value.trim();
-  if (!name) return;
-  localStorage.setItem(NAME_KEY, name);
-  run("name", async () => {
-    await sync();
-    $("device-name").blur();
-    status("Saved.");
-  })();
+  run("name", saveName)();
 };
+$("about-app").onclick = () => {
+  status("");
+  show("about");
+};
+$("about-back").onclick = () => show(tab);
+$("about-user").onclick = run("code", () => showCode("contact", true));
+$("about-device").onclick = run("code", () => showCode("device", true));
 $("copy").onclick = run("copy", async () => {
   await navigator.clipboard.writeText(codeShown.value);
   $("copy").textContent = "Copied";
@@ -612,6 +682,7 @@ $("send").onsubmit = async (event) => {
 async function tick() {
   for (const [step, action] of [
     ["sync", sync],
+    ["names", adoptNames],
     ["contact-code", watchContactCode],
     ["device-code", watchDeviceCode],
     ["new-device", async () => watchNewDevice()],
@@ -632,11 +703,15 @@ try {
   client = await AppWebsocket.connect();
   me = encodeHashToBase64(client.myPubKey);
   myAgents = new Set([me]);
-  $("device-name").value = deviceName();
-  $("version").textContent = "holo-chat " + (await getVersion());
+  $("version").textContent = "Version " + (await getVersion());
   status("");
   report("start", true, "me=" + me.slice(-8));
   show("chats");
+  // Avant toute mise en relation, choisir son nom.
+  if (!userName()) {
+    show("settings");
+    await showCode("contact", true);
+  }
   tick();
 } catch (e) {
   fail("start", e);

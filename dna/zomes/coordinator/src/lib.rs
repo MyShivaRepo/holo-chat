@@ -67,29 +67,54 @@ fn members_anchor() -> ExternResult<EntryHash> {
     Path::from("members").path_entry_hash()
 }
 
-/// Signale ma présence à l'autre (une seule fois).
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct Participant {
+    pub agent: AgentPubKey,
+    pub name: String,
+}
+
+/// Signale ma présence à l'autre, sous mon nom (rien à faire s'il est déjà connu).
 #[hdk_extern]
-pub fn join(_: ()) -> ExternResult<()> {
+pub fn join(name: String) -> ExternResult<()> {
     let me = agent_info()?.agent_initial_pubkey;
-    if get_members(false)?.contains(&me) {
+    if get_members(false)?
+        .iter()
+        .any(|p| p.agent == me && p.name == name)
+    {
         return Ok(());
     }
-    let hash = create_entry(EntryTypes::Member(Member {}))?;
+    let hash = create_entry(EntryTypes::Member(Member { name }))?;
     create_link(members_anchor()?, hash, LinkTypes::Members, ())?;
     Ok(())
 }
 
-/// Les appareils qui ont signalé leur présence.
+/// Les appareils qui ont signalé leur présence, avec leur dernier nom.
 #[hdk_extern]
-pub fn get_members(network: bool) -> ExternResult<Vec<AgentPubKey>> {
-    let (strategy, _) = sources(network);
-    let mut members = Vec::new();
-    for link in get_links(
+pub fn get_members(network: bool) -> ExternResult<Vec<Participant>> {
+    let (strategy, options) = sources(network);
+    let mut links = get_links(
         LinkQuery::try_new(members_anchor()?, LinkTypes::Members)?,
         strategy,
-    )? {
-        if !members.contains(&link.author) {
-            members.push(link.author);
+    )?;
+    links.sort_by_key(|link| link.timestamp);
+    let mut members: Vec<Participant> = Vec::new();
+    for link in links {
+        let Some(hash) = link.target.into_action_hash() else {
+            continue;
+        };
+        let Some(record) = get(hash, options.clone())? else {
+            continue;
+        };
+        let Ok(Some(member)) = record.entry().to_app_option::<Member>() else {
+            continue;
+        };
+        let agent = record.action().author().clone();
+        match members.iter_mut().find(|p| p.agent == agent) {
+            Some(known) => known.name = member.name,
+            None => members.push(Participant {
+                agent,
+                name: member.name,
+            }),
         }
     }
     Ok(members)

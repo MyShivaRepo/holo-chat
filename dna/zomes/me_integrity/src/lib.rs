@@ -11,6 +11,13 @@ pub struct Device {
     pub name: String,
 }
 
+/// Le nom sous lequel je souhaite être vu par les autres.
+#[hdk_entry_helper]
+#[derive(Clone, PartialEq)]
+pub struct Profile {
+    pub name: String,
+}
+
 /// Un contact : la conversation partagée avec lui et le nom que je lui donne.
 #[hdk_entry_helper]
 #[derive(Clone, PartialEq)]
@@ -42,6 +49,7 @@ pub enum EntryTypes {
     Contact(Contact),
     ReadMark(ReadMark),
     Invite(Invite),
+    Profile(Profile),
 }
 
 #[hdk_link_types]
@@ -50,6 +58,7 @@ pub enum LinkTypes {
     Contacts,
     ReadMarks,
     Invites,
+    Profiles,
 }
 
 #[hdk_extern]
@@ -62,6 +71,7 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
             EntryTypes::Contact(c) if !fits(&c.secret, MAX_SECRET_CHARS) => invalid("contact invalide"),
             EntryTypes::Contact(c) if !fits(&c.label, MAX_NAME_CHARS) => invalid("label invalide"),
             EntryTypes::Invite(i) if !fits(&i.space, MAX_SECRET_CHARS) => invalid("invitation invalide"),
+            EntryTypes::Profile(p) if !fits(&p.name, MAX_NAME_CHARS) => invalid("nom d'utilisateur invalide"),
             _ => Ok(ValidateCallbackResult::Valid),
         },
         FlatOp::Update(_) | FlatOp::Delete(_) => invalid("rien ne se modifie dans cet espace"),

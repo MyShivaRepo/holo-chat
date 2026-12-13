@@ -33,12 +33,21 @@
 
     <section id="settings" hidden>
       <h1>Settings</h1>
-      <label for="device-name">Name of this device</label>
-      <form id="name-form">
-        <input id="device-name" maxlength="60" autocomplete="off" />
-        <button>Save</button>
-      </form>
-      <p id="version" class="hint"></p>
+      <ul class="rows">
+        <li><button id="about-app"><span class="main">About Holo-Chat</span><span>›</span></button></li>
+        <li><button id="about-user"><span class="main">About this User</span><span>›</span></button></li>
+        <li><button id="about-device"><span class="main">About this Device</span><span>›</span></button></li>
+      </ul>
+    </section>
+
+    <section id="about" hidden>
+      <header>
+        <button id="about-back" class="link">‹ Back</button>
+        <strong>About Holo-Chat</strong>
+        <span></span>
+      </header>
+      <p id="version"></p>
+      <p class="hint">Holochain-powered chat for Apple devices.</p>
     </section>
 
     <section id="contact" hidden>
@@ -74,6 +83,10 @@
         <strong id="code-title"></strong>
         <span></span>
       </header>
+      <form id="name-form">
+        <input id="name" maxlength="60" autocomplete="off" />
+        <button>Save</button>
+      </form>
       <div id="qr"></div>
       <p id="code-hint"></p>
       <button id="copy" class="secondary">Copy code</button>
@@ -91,7 +104,7 @@
       <div id="frame"><video id="camera" playsinline muted></video></div>
       <div id="scan-bottom">
         <form id="paste">
-          <input id="pasted" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="or paste a code" />
+          <input id="pasted" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="or paste a code" />
           <button>OK</button>
         </form>
         <button id="cancel-scan" class="secondary">Cancel</button>
