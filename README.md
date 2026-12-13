@@ -45,6 +45,9 @@ Pour supprimer un contact, une conversation, un message ou un appareil, glisser 
 ligne de droite à gauche puis toucher **Delete**. La suppression vaut pour vos
 appareils seulement : elle masque les données sans les détruire chez votre contact.
 
+Seule exception, le message : seul son auteur peut le supprimer, et il disparaît alors
+chez les deux interlocuteurs. Il est masqué par l'application, pas détruit.
+
 ## hApp
 
 Zomes dans `dna/zomes`, assemblage et tests dans `dna/pack`. Les tests jouent

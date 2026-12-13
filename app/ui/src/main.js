@@ -9,6 +9,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { Format, cancel, checkPermissions, requestPermissions, scan } from "@tauri-apps/plugin-barcode-scanner";
 import jsQR from "jsqr";
 import QRCode from "qrcode";
+import { retraction, withoutRetracted } from "./retractions.js";
 import { swipeable } from "./swipe.js";
 
 // Des codes distincts, pour qu'un contact ne soit jamais pris pour un appareil.
@@ -56,6 +57,7 @@ let readMarks = {}; // secret → date du dernier message lu, sur un de mes appa
 const previews = new Map(); // secret → dernier message connu
 let shown = ""; // empreinte des messages affichés
 let pending = null; // action à confirmer
+let cancelled = null; // où revenir si on renonce
 let synced = ""; // dernier état journalisé
 
 function show(name) {
@@ -182,7 +184,9 @@ function leaveSpace() {
 function visible(secret, messages) {
   const cleared = Math.max(0, ...removals.filter((r) => r.kind === "Conversation" && r.id === secret).map((r) => r.up_to));
   const hidden = new Set(removals.filter((r) => r.kind === "Message").map((r) => r.id));
-  return messages.filter((m) => m.sent_at > cleared && !hidden.has(encodeHashToBase64(m.hash)));
+  return withoutRetracted(messages, isMine, (m) => encodeHashToBase64(m.hash)).filter(
+    (m) => m.sent_at > cleared && !hidden.has(encodeHashToBase64(m.hash)),
+  );
 }
 
 async function remove(kind, id, up_to = 0) {
@@ -195,8 +199,9 @@ async function remove(kind, id, up_to = 0) {
   report("removal", true, kind);
 }
 
-function confirmAction(title, question, button, action, danger = false) {
+function confirmAction(title, question, button, action, danger = false, back = null) {
   pending = action;
+  cancelled = back;
   $("confirm-title").textContent = title;
   $("confirm-text").textContent = question;
   $("confirm-yes").textContent = button;
@@ -364,6 +369,21 @@ const render = () => {
 
 // ---------- Contact et conversation ----------
 
+const askMessageRemoval = (secret, id) =>
+  confirmAction(
+    "Delete message",
+    "It will be deleted for you and for your contact.",
+    "Delete",
+    async () => {
+      await call("chat", secret, "send_message", retraction(id));
+      report("removal", true, "message retracted");
+      await openChat(secret);
+      status("Deleted.");
+    },
+    true,
+    () => openChat(secret),
+  );
+
 function openContact(secret) {
   selected = secret;
   $("label").value = labelOf(secret) === NEW_CONTACT ? "" : labelOf(secret);
@@ -427,9 +447,11 @@ function renderMessages(messages) {
       time.textContent = clock(m.sent_at);
       bubble.append(time);
       const li = document.createElement("li");
-      if (isMine(m)) li.className = "mine";
       li.append(bubble);
-      return swipeable(li, run("removal", () => remove("Message", encodeHashToBase64(m.hash))));
+      // Seul l'auteur d'un message peut le supprimer.
+      if (!isMine(m)) return li;
+      li.className = "mine";
+      return swipeable(li, () => askMessageRemoval(selected, encodeHashToBase64(m.hash)));
     }),
   );
   $("messages").scrollTop = $("messages").scrollHeight;
@@ -748,7 +770,8 @@ $("confirm-yes").onclick = run("confirm", async () => {
 });
 $("confirm-no").onclick = () => {
   pending = null;
-  show(tab);
+  if (cancelled) cancelled();
+  else show(tab);
 };
 // Le clavier iOS recouvre la page au lieu de la réduire : on suit la zone visible.
 window.visualViewport?.addEventListener("resize", () => {
