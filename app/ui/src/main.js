@@ -756,6 +756,8 @@ window.visualViewport?.addEventListener("resize", () => {
   window.scrollTo(0, 0);
   $("messages").scrollTop = $("messages").scrollHeight;
 });
+// iOS fait parfois défiler la page après coup, ce qui sort le champ de saisie de l'écran : elle reste en haut.
+window.addEventListener("scroll", () => window.scrollTo(0, 0));
 $("send").onsubmit = async (event) => {
   event.preventDefault();
   const input = $("text");
