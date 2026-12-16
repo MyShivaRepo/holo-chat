@@ -1,14 +1,16 @@
 # holo-chat : expression du besoin
 
-Holochain-powered chat for Apple devices.
+Holochain-powered chat for Apple, Windows and Linux devices.
 
 ## 1. Contexte
 Application de messagerie pair-à-pair basée sur Holochain, sans serveur central,
-pour les appareils Apple : **MacBook**, **iPhone**, **iPad**.
+pour les appareils Apple (**MacBook**, **iPhone**, **iPad**) et les ordinateurs
+sous **Windows** et **Linux**.
 
 ## 2. Vocabulaire
 - **User** : une personne, identifiée par son identité propre.
-- **Device** : un appareil Apple (MacBook, iPhone ou iPad) appartenant à un User.
+- **Device** : un appareil (MacBook, iPhone, iPad, PC Windows ou Linux)
+  appartenant à un User.
   Un User peut posséder un ou plusieurs Devices, de types quelconques.
 
 ## 3. Besoins fondamentaux
@@ -25,7 +27,7 @@ pour les appareils Apple : **MacBook**, **iPhone**, **iPad**.
   chiffré, mais voient des adresses réseau, des horaires et des volumes. Ce sont
   aujourd'hui les serveurs d'essai de Holochain : à remplacer avant toute
   publication.
-- Les Devices concernés peuvent être de n'importe quel type Apple.
+- Les Devices concernés peuvent être de n'importe quel type.
 
 ### B2. Synchronisation inter-appareils
 **User_A / Device_1 ↔ User_A / Device_2**
@@ -57,7 +59,7 @@ et associer un **appareil** (soi-même) sont deux actions distinctes.
 
 - **Langue** : toute l'interface est en anglais.
 - **Navigation** : quatre sections en bas de l'écran, sur chaque application
-  (iPhone et Mac) : **My Devices**, **My Contacts**, **My Chats**, **Settings**.
+  (mobile et ordinateur) : **My Devices**, **My Contacts**, **My Chats**, **Settings**.
 - **Icônes** : chaque section porte une icône moderne au-dessus de son libellé :
   **My Devices**, un ordinateur portable et un smartphone ; **My Contacts**, une
   tête de personne stylisée, sans genre ; **My Chats**, deux bulles de
@@ -88,7 +90,7 @@ et associer un **appareil** (soi-même) sont deux actions distinctes.
 
 ### B5. Suppression
 - **Geste** : glisser un élément de droite à gauche fait apparaître **Delete**,
-  sur iPhone, iPad et Mac.
+  sur toutes les plateformes.
 - **Contact** (My Contacts) : le contact et sa conversation disparaissent.
 - **Conversation** (My Chats) : ses messages sont effacés, le contact reste.
 - **Message** (dans une conversation) : seul son auteur peut le supprimer, après
@@ -103,7 +105,7 @@ et associer un **appareil** (soi-même) sont deux actions distinctes.
   contre un appareil perdu ou volé.
 
 ## 4. Contraintes connues
-- Cibles : macOS, iOS, iPadOS.
+- Cibles : macOS, iOS, iPadOS, Windows et Linux.
 - Un conductor Holochain natif sur iOS est expérimental
   (voir l'issue de faisabilité à venir).
 - Sur iOS, le nœud est actif uniquement quand l'app est au premier plan.
