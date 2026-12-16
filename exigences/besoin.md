@@ -59,26 +59,28 @@ et associer un **appareil** (soi-même) sont deux actions distinctes.
 
 - **Langue** : toute l'interface est en anglais.
 - **Navigation** : quatre sections en bas de l'écran, sur chaque application
-  (mobile et ordinateur) : **My Devices**, **My Contacts**, **My Chats**, **Settings**.
+  (mobile et ordinateur) : **Devices**, **Contacts**, **Chats**, **Settings**.
 - **Icônes** : chaque section porte une icône moderne au-dessus de son libellé :
-  **My Devices**, un ordinateur portable et un smartphone ; **My Contacts**, une
-  tête de personne stylisée, sans genre ; **My Chats**, deux bulles de
+  **Devices**, un ordinateur portable et un smartphone ; **Contacts**, une
+  tête de personne stylisée, sans genre ; **Chats**, deux bulles de
   conversation imbriquées ; **Settings**, un engrenage stylisé.
+- **Copie** : le texte d'un message peut être sélectionné, en tout ou partie,
+  puis copié.
 - **Liens** : les adresses web contenues dans un message sont cliquables et
   s'ouvrent dans le navigateur de l'appareil.
-- **My Devices** : tous les appareils d'un même User (soi-même), y compris
+- **Devices** : tous les appareils d'un même User (soi-même), y compris
   l'appareil courant. Le bouton **Associate Device** lit le QR code d'un autre
   appareil. Tout appareil, associé ou non, peut afficher son code
   (**Show my Device's QR code**) ; c'est toujours le nouvel appareil qui rejoint
   ceux déjà associés. Tant que les appareils ne se sont pas trouvés,
   l'application indique **Waiting for your other devices…**.
-- **My Contacts** : tous mes contacts. Le bouton **Connect Contact** lit le
+- **Contacts** : tous mes contacts. Le bouton **Connect Contact** lit le
   QR code du contact, qui est alors ajouté à la liste.
 - Il est possible d'associer un **label** à chaque contact. Ce label est privé
   et partagé entre mes appareils.
 - Chaque application peut afficher son propre QR code pour être lue :
-  **Show my Device's QR code** (My Devices), **Show my Contact's QR code** (My Contacts).
-- **My Chats** : les conversations, désignées par le label du contact.
+  **Show my Device's QR code** (Devices), **Show my Contact's QR code** (Contacts).
+- **Chats** : les conversations, désignées par le label du contact.
 - **Settings** : trois sous-sections, chacune avec un bouton **Back** :
   - **About Holo-Chat** : la version courante du logiciel ;
   - **About this User** : le nom de l'utilisateur et son QR code de contact ;
@@ -91,12 +93,12 @@ et associer un **appareil** (soi-même) sont deux actions distinctes.
 ### B5. Suppression
 - **Geste** : glisser un élément de droite à gauche fait apparaître **Delete**,
   sur toutes les plateformes.
-- **Contact** (My Contacts) : le contact et sa conversation disparaissent.
-- **Conversation** (My Chats) : ses messages sont effacés, le contact reste.
+- **Contact** (Contacts) : le contact et sa conversation disparaissent.
+- **Conversation** (Chats) : ses messages sont effacés, le contact reste.
 - **Message** (dans une conversation) : seul son auteur peut le supprimer, après
   confirmation. Il disparaît chez lui et chez son interlocuteur, sur tous leurs
   appareils. Cette règle prime sur la « Portée » ci-dessous.
-- **Appareil** (My Devices) : il quitte mes appareils et vide ses listes à sa
+- **Appareil** (Devices) : il quitte mes appareils et vide ses listes à sa
   prochaine synchronisation. L'appareil courant ne peut pas être supprimé.
 - **Portée** : la suppression vaut pour tous mes appareils, et seulement pour
   eux ; mon contact garde sa copie.
