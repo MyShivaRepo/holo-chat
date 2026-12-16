@@ -7,7 +7,7 @@ Holochain-powered chat for all devices. Requirements (in French):
 
 Test builds for platforms are on the
 [Releases page](https://github.com/MyShivaRepo/holo-chat/releases). Each release
-explains how to install it. There are two builds: Apple silicon and Intel (the Intel build is untested).
+explains how to install it. There are builds for Mac (Apple silicon and Intel), Windows and Linux. Only the Apple silicon build has been used by hand.
 
 ## Build (iOS)
 
