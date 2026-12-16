@@ -1,4 +1,4 @@
-// Interface de holo-chat : My Devices, My Contacts, My Chats, Settings.
+// Interface de holo-chat : Devices, Contacts, Chats, Settings.
 // - Un contact = une conversation, c'est-à-dire un clone de la DNA « chat » isolé
 //   par un secret, et le label que je lui donne.
 // - Mes appareils partagent un clone de la DNA « me » (appareils, contacts,
@@ -507,8 +507,8 @@ async function showCode(kind, about = false) {
   $("code-hint").textContent = !named
     ? "Choose the name your contacts will see, then tap Save."
     : kind === "contact"
-      ? "Your contact opens My Contacts and taps Connect Contact."
-      : "On your other device, open My Devices and tap Associate Device." +
+      ? "Your contact opens Contacts and taps Connect Contact."
+      : "On your other device, open Devices and tap Associate Device." +
         (sharing ? " Whoever scans this code gets all your contacts and chats." : "");
   status("");
   show("code");
@@ -664,7 +664,7 @@ async function useCode(code) {
   if (!found) return status("This is not a holo-chat code.", true);
   if ((found === "contact") !== (kind === "contact")) {
     return status(
-      found === "contact" ? "This is a contact code: use My Contacts." : "This is a device code: use My Devices.",
+      found === "contact" ? "This is a contact code: use Contacts." : "This is a device code: use Devices.",
       true,
     );
   }

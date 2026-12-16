@@ -3,7 +3,7 @@ name = "holo-chat"
 description = "Holochain-powered chat for Apple devices"
 edition.workspace = true
 license.workspace = true
-version = "0.1.0"
+version = "0.1.1"
 publish = false
 
 [lib]

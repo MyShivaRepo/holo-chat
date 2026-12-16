@@ -21,10 +21,21 @@ document.addEventListener(
   "pointerdown",
   (event) => {
     if (open && !open.contains(event.target)) close();
+    // Toucher hors d'un message abandonne le texte sélectionné (iOS ne le fait pas seul).
+    if (!event.target.closest(".bubble, input, textarea")) getSelection()?.removeAllRanges();
   },
   true,
 );
 for (const type of ["pointerup", "pointercancel", "click"]) document.addEventListener(type, () => {}, true);
+
+// Marque la bulle qui contient du texte sélectionné, pour l'affichage (style.css).
+document.addEventListener("selectionchange", () => {
+  const selection = getSelection();
+  const bubble = selection.isCollapsed ? null : selection.anchorNode?.parentElement?.closest(".bubble");
+  for (const marked of document.querySelectorAll(".bubble.selecting"))
+    if (marked !== bubble) marked.classList.remove("selecting");
+  bubble?.classList.add("selecting");
+});
 
 /** Rend `li` glissable ; son unique enfant devient la partie qui coulisse. */
 export function swipeable(li, onDelete) {
@@ -46,12 +57,22 @@ export function swipeable(li, onDelete) {
   let dragged = false;
   content.addEventListener("pointerdown", (event) => {
     dragged = false;
-    start = { x: event.clientX, y: event.clientY, from: open === li ? -WIDTH : 0 };
+    const onText = Boolean(event.target.closest(".bubble"));
+    // À la souris, glisser sur le texte d'un message le sélectionne.
+    start =
+      onText && event.pointerType === "mouse"
+        ? null
+        : { x: event.clientX, y: event.clientY, from: open === li ? -WIDTH : 0, onText, at: event.timeStamp };
   });
   content.addEventListener("pointermove", (event) => {
     if (!start) return;
     const dx = event.clientX - start.x;
     if (!dragged) {
+      // Au doigt, un appui long sur le texte sert à le sélectionner, pas à supprimer.
+      if (start.onText && (event.timeStamp - start.at > 400 || (!getSelection().isCollapsed && content.contains(getSelection().anchorNode)))) {
+        start = null;
+        return;
+      }
       if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(event.clientY - start.y)) return;
       dragged = true;
       // Au doigt la capture est déjà implicite ; on ne la demande qu'à la souris.

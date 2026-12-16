@@ -49,9 +49,14 @@ header button { justify-self: start; }
 #messages .swipe, #messages li:not(.swipeable) { display: flex; flex-direction: column; }
 #messages .bubble { align-self: flex-start; max-width: 80%; padding: 0.5rem 0.75rem; border-radius: 14px; background: var(--bubble); white-space: pre-wrap; overflow-wrap: anywhere; }
 #messages li.mine .bubble { align-self: flex-end; background: var(--accent); color: white; }
+/* Le texte d'un message se sélectionne pour être copié ; l'heure n'en fait pas partie. */
+#messages .bubble { -webkit-user-select: text; user-select: text; cursor: text; }
+/* iOS surligne toujours en bleu : la bulle bleue s'éclaircit le temps de la sélection. */
+#messages li.mine .bubble.selecting { background: color-mix(in srgb, var(--accent) 15%, Canvas); color: CanvasText; }
 #messages a { color: var(--accent); text-decoration: underline; }
 #messages li.mine a { color: white; }
-#messages time { display: block; font-size: 0.7rem; opacity: 0.65; text-align: right; }
+#messages li.mine .bubble.selecting a { color: var(--accent); }
+#messages time { -webkit-user-select: none; user-select: none; display: block; font-size: 0.7rem; opacity: 0.65; text-align: right; }
 
 /* Pendant un scan sur iPhone, la caméra est derrière la page : le fond doit être transparent. */
 html:has(#scanning:not([hidden])), body:has(#scanning:not([hidden])) { background: transparent; }
