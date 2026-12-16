@@ -45,6 +45,9 @@ jobs:
             ~/.cargo/registry
             target
           key: ${{ matrix.os }}-${{ hashFiles('Cargo.lock') }}
+          # Cargo.lock change à chaque numéro de version : reprendre le dernier cache
+          # du même système évite de recompiler toutes les dépendances.
+          restore-keys: ${{ matrix.os }}-
 
       - name: Holochain app bundle
         shell: bash
