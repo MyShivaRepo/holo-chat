@@ -1,6 +1,6 @@
 # holo-chat
 
-Holochain-powered chat for Apple devices. Requirements (in French):
+Holochain-powered chat for all devices. Requirements (in French):
 [exigences](exigences/besoin.md).
 
 ## Download
